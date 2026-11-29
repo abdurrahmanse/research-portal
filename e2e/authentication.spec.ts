@@ -173,8 +173,15 @@ test("account settings manage the profile, password and sessions", async ({
     .first()
     .click();
   await expect(mine).toHaveURL(/\/auth\/account$/);
-  await mine.getByLabel("Full name").fill("Renamed Administrator");
-  await mine.getByRole("button", { name: "Save profile" }).click();
+  // This page is a full load. Text typed before React is ready is not seen by
+  // the form, so type again until the form registers the change.
+  const save = mine.getByRole("button", { name: "Save profile" });
+  await expect(async () => {
+    await mine.getByLabel("Full name").fill("");
+    await mine.getByLabel("Full name").fill("Renamed Administrator");
+    await expect(save).toBeEnabled({ timeout: 1000 });
+  }).toPass();
+  await save.click();
   await expect(mine.getByText("Profile saved.")).toBeVisible();
   await expect(mine.getByText("Second browser for tests")).toBeVisible();
 
