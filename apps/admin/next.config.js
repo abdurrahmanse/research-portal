@@ -1,6 +1,6 @@
 import process from "node:process";
 import "../../scripts/web-env.mjs";
-import { securityHeaders } from "./security-headers.js";
+import { securityHeaders } from "../../scripts/security-headers.mjs";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3001";
 const gateway = new URL(appUrl);
@@ -8,6 +8,7 @@ const ownPort = "localhost:3002";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // Served under /admin on the portal's domain (Next.js Multi-Zones).
   basePath: "/admin",
   headers: async () => securityHeaders,

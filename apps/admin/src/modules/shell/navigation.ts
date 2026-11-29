@@ -7,6 +7,7 @@ const PAGES: [string, string, Permission][] = [
   ["Academic structure", "/academic", "structure:manage"],
   ["Faculty", "/faculty", "faculty:manage"],
   ["Audit log", "/audit", "audit:view"],
+  ["Email delivery", "/email", "accounts:view"],
 ];
 
 /** `path` excludes the /admin base path. */

@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { api, unwrap } from "@repo/api-client";
 import { Alert } from "@repo/ui/alert";
 import { Button } from "@repo/ui/button";
+import { PasswordField } from "@repo/ui/password-field";
 import { TextField } from "@repo/ui/text-field";
 import { CodeField, ResendButton } from "@/modules/shared";
 import { PASSWORD_MIN_LENGTH, registerSchema } from "@repo/validation";
@@ -87,17 +88,17 @@ export function DetailsStep({
         error={errors.name?.message}
         {...register("name")}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
+
         autoComplete="new-password"
         hint={`At least ${PASSWORD_MIN_LENGTH} characters, with a letter and a number.`}
         error={errors.password?.message}
         {...register("password")}
       />
-      <TextField
+      <PasswordField
         label="Confirm password"
-        type="password"
+
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}

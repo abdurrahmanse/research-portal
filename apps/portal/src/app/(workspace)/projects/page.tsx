@@ -2,7 +2,8 @@ import { load, type S, type SearchParams } from "@/lib/api";
 import { ProjectList } from "@/modules/research";
 import { Action, Filter, Pager } from "@/modules/shared";
 import { requireUser } from "@repo/auth/server";
-import { Card, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { PageHeader } from "@repo/ui/page-header";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Research projects" };

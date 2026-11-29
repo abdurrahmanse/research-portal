@@ -12,7 +12,9 @@ import {
 import { Timeline, Workflow } from "@/modules/research";
 import { Action, Tabs } from "@/modules/shared";
 import { requireUser } from "@repo/auth/server";
-import { Card, DataTable, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { DataTable } from "@repo/ui/data-display";
+import { PageHeader } from "@repo/ui/page-header";
 import { Status } from "@repo/ui/status";
 import { formatDate, humanize } from "@repo/utils";
 import type { Metadata } from "next";

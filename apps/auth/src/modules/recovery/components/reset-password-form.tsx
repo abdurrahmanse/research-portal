@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { api, unwrap } from "@repo/api-client";
 import { Alert } from "@repo/ui/alert";
 import { Button } from "@repo/ui/button";
+import { PasswordField } from "@repo/ui/password-field";
 import { TextField } from "@repo/ui/text-field";
 import { CodeField } from "@/modules/shared";
 import { readPendingEmail } from "../pending-email";
@@ -56,17 +57,17 @@ export function ResetPasswordForm() {
         {...register("email")}
       />
       <CodeField error={errors.code?.message} {...register("code")} />
-      <TextField
+      <PasswordField
         label="New password"
-        type="password"
+
         autoComplete="new-password"
         hint={`At least ${PASSWORD_MIN_LENGTH} characters, with a letter and a number.`}
         error={errors.password?.message}
         {...register("password")}
       />
-      <TextField
+      <PasswordField
         label="Confirm new password"
-        type="password"
+
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}

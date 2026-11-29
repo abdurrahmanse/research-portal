@@ -68,17 +68,46 @@ export async function submitPassword(
 ) {
   await open(page, "/auth/login");
   await page.getByLabel("University email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/** How many sign-in codes this address has received. */
+const signInCodes = (email: string) =>
+  mails().filter(
+    (m) => m.to === email && m.subject.startsWith("Your sign-in code"),
+  ).length;
+
+/**
+ * The suite signs in far faster than people do, from one address. Only the test
+ * Redis database is cleared; the product keeps its limits, which the API tests
+ * verify.
+ */
+const resetAddressLimits = () =>
+  execFileSync(
+    "uv",
+    [
+      "run",
+      "--directory",
+      "apps/api",
+      "python",
+      "-c",
+      "import os,redis; r=redis.Redis.from_url(os.environ['REDIS_URL']); [r.delete(k) for k in r.scan_iter(os.environ['REDIS_PREFIX']+':limit:*')]",
+    ],
+    { env: { ...process.env, ...API_ENV } },
+  );
+
 export async function signIn(page: Page, email: string, password: string) {
-  const before = mails().length;
+  // Count this address's codes only: other mail must not look like a new one.
+  resetAddressLimits();
+  const before = signInCodes(email);
   await submitPassword(page, email, password);
   await page.waitForURL(/two-factor/);
-  await expect.poll(() => mails().length).toBeGreaterThan(before);
+  await expect
+    .poll(() => signInCodes(email), { timeout: 20_000 })
+    .toBeGreaterThan(before);
   const code = codeFrom(await mailTo(email, "Your sign-in code"));
   await page.getByLabel("6-digit code").fill(code);
-  await page.getByRole("button", { name: "Verify and sign in" }).click();
+  // The form submits itself once the sixth digit is present.
   await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 }

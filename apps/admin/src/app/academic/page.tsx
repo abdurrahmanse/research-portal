@@ -1,7 +1,9 @@
 import { load, type S } from "@/lib/api";
 import { Action } from "@/modules/shared";
 import { requirePermission } from "@repo/auth/server";
-import { Card, DataTable, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { DataTable } from "@repo/ui/data-display";
+import { PageHeader } from "@repo/ui/page-header";
 import { formatDate, humanize } from "@repo/utils";
 import type { Metadata } from "next";
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountLink } from "@repo/auth/account-link";
 import { SignOutButton } from "@repo/auth/sign-out-button";
 import type { User } from "@repo/types";
 import { AppShell } from "@repo/ui/app-shell";
@@ -22,7 +23,7 @@ export function AdminShell({
       items={adminNavigation(user, path)}
       topBar={
         <>
-          <p className="text-sm font-semibold">{user.name}</p>
+          <AccountLink name={user.name} detail="Account settings" />
           <SignOutButton />
         </>
       }

@@ -11,7 +11,9 @@ import {
 } from "@/modules/records";
 import { ProjectList, Timeline } from "@/modules/research";
 import { Tabs } from "@/modules/shared";
-import { Card, DataTable, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { DataTable } from "@repo/ui/data-display";
+import { PageHeader } from "@repo/ui/page-header";
 import { Status } from "@repo/ui/status";
 import { humanize } from "@repo/utils";
 import type { Metadata } from "next";

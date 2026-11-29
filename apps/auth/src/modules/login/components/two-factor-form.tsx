@@ -7,12 +7,13 @@ import { useForm } from "react-hook-form";
 import { api, unwrap } from "@repo/api-client";
 import { Alert } from "@repo/ui/alert";
 import { Button } from "@repo/ui/button";
-import { CodeField, ResendButton } from "@/modules/shared";
+import { CodeExpiry, CodeField, ResendButton } from "@/modules/shared";
 import { twoFactorSchema } from "@repo/validation";
 
 export function TwoFactorForm() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [sentAt, setSentAt] = useState(0);
   const {
     register,
     handleSubmit,
@@ -40,6 +41,7 @@ export function TwoFactorForm() {
     try {
       const result = await unwrap(api.POST("/api/v1/auth/login/code"));
       setInfo(result.message);
+      setSentAt((n) => n + 1);
       return true;
     } catch (failure) {
       setError(errorMessage(failure));
@@ -51,7 +53,12 @@ export function TwoFactorForm() {
     <form onSubmit={submit} method="post" noValidate className="grid gap-4">
       {error ? <Alert>{error}</Alert> : null}
       {info ? <Alert tone="info">{info}</Alert> : null}
-      <CodeField error={errors.code?.message} {...register("code")} />
+      <CodeField
+        error={errors.code?.message}
+        {...register("code")}
+        onComplete={() => void submit()}
+      />
+      <CodeExpiry sentAt={sentAt} />
       <label className="flex items-start gap-2.5 text-sm">
         <input
           type="checkbox"

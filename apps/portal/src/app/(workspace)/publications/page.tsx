@@ -1,7 +1,8 @@
 import { load, type S, type SearchParams } from "@/lib/api";
 import { PublicationTable } from "@/modules/records";
 import { Pager } from "@/modules/shared";
-import { Card, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { PageHeader } from "@repo/ui/page-header";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Publications" };

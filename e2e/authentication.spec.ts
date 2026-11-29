@@ -143,6 +143,58 @@ test("password recovery replaces the password", async () => {
   ).toBeVisible();
 });
 
+test("account settings manage the profile, password and sessions", async ({
+  browser,
+}) => {
+  const violations: string[] = [];
+  const watch = (page: Page) =>
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy"))
+        violations.push(message.text());
+    });
+  // A separate account, so changing its password affects no other journey.
+  const owner = "settings@uni.edu";
+  cli("invite", owner, "SUPER_ADMIN");
+  const own = await browser.newContext();
+  const mine = await own.newPage();
+  await register(mine, owner, PASSWORD);
+  cli("approve", owner);
+  await signIn(mine, owner, PASSWORD);
+  watch(mine);
+  const elsewhere = await browser.newContext({
+    userAgent: "Second browser for tests",
+  });
+  const other = await elsewhere.newPage();
+  await signIn(other, owner, PASSWORD);
+
+  await open(mine, "/");
+  await mine
+    .getByRole("link", { name: /Account settings|Super Admin/ })
+    .first()
+    .click();
+  await expect(mine).toHaveURL(/\/auth\/account$/);
+  await mine.getByLabel("Full name").fill("Renamed Administrator");
+  await mine.getByRole("button", { name: "Save profile" }).click();
+  await expect(mine.getByText("Profile saved.")).toBeVisible();
+  await expect(mine.getByText("Second browser for tests")).toBeVisible();
+
+  const next = "another-good-pass-9";
+  await mine.getByLabel("Current password", { exact: true }).fill(PASSWORD);
+  await mine.getByLabel("New password", { exact: true }).fill(next);
+  await mine.getByLabel("Confirm new password", { exact: true }).fill(next);
+  await mine
+    .getByRole("button", { name: "Change password", exact: true })
+    .click();
+  await expect(mine.getByText("Other devices were signed out")).toBeVisible();
+  await expect(mine.getByText("Second browser for tests")).toBeHidden();
+  await other.goto("/");
+  await expect(other).toHaveURL(/\/auth\/login$/);
+  await elsewhere.close();
+  await own.close();
+  await mailTo(owner, "Your password was changed");
+  expect(violations).toEqual([]);
+});
+
 test("signing out works across apps", async () => {
   await open(admin, "/admin");
   await admin.getByRole("button", { name: "Sign out" }).click();

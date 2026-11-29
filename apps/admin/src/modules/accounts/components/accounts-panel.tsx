@@ -19,13 +19,14 @@ const TABS = [
 
 const ACTIONS: Record<AccountStatus, PendingAction["kind"][]> = {
   PENDING_APPROVAL: ["approve", "reject"],
-  ACTIVE: ["suspend"],
+  ACTIVE: ["roles", "suspend"],
   SUSPENDED: ["reactivate"],
   REJECTED: ["approve"],
 };
 
 const LABELS = {
   approve: "Approve",
+  roles: "Change roles",
   reject: "Reject",
   suspend: "Suspend",
   reactivate: "Reactivate",

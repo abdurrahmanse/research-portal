@@ -1,11 +1,12 @@
 import process from "node:process";
 import "../../scripts/web-env.mjs";
-import { securityHeaders } from "./security-headers.js";
+import { securityHeaders } from "../../scripts/security-headers.mjs";
 
 const appUrl = process.env.APP_URL ?? "http://localhost:3001";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // Served under /auth on the portal's domain (Next.js Multi-Zones).
   basePath: "/auth",
   headers: async () => securityHeaders,

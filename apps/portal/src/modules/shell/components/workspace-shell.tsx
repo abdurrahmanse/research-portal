@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountLink } from "@repo/auth/account-link";
 import { SignOutButton } from "@repo/auth/sign-out-button";
 import { ROLE_LABELS, type User } from "@repo/types";
 import { AppShell } from "@repo/ui/app-shell";
@@ -38,12 +39,10 @@ export function WorkspaceShell({
             />
           </form>
           <div className="flex items-center gap-3">
-            <p className="text-right text-sm leading-tight">
-              <span className="block font-semibold">{user.name}</span>
-              <span className="text-muted">
-                {user.roles.map((role) => ROLE_LABELS[role]).join(", ")}
-              </span>
-            </p>
+            <AccountLink
+              name={user.name}
+              detail={user.roles.map((role) => ROLE_LABELS[role]).join(", ")}
+            />
             <SignOutButton />
           </div>
         </>

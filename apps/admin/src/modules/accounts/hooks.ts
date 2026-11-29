@@ -25,7 +25,7 @@ export function useAccounts(status: AccountStatus) {
 }
 
 export type AccountAction =
-  | { kind: "approve"; account: Account; roles: Role[] }
+  | { kind: "approve" | "roles"; account: Account; roles: Role[] }
   | { kind: "reject" | "suspend" | "reactivate"; account: Account };
 
 function send(action: AccountAction) {
@@ -34,6 +34,13 @@ function send(action: AccountAction) {
     case "approve":
       return unwrap(
         api.POST("/api/v1/admin/accounts/{account_id}/approval", {
+          params,
+          body: { roles: action.roles },
+        }),
+      );
+    case "roles":
+      return unwrap(
+        api.PUT("/api/v1/admin/accounts/{account_id}/roles", {
           params,
           body: { roles: action.roles },
         }),
@@ -57,6 +64,7 @@ function send(action: AccountAction) {
 
 const DONE = {
   approve: "approved",
+  roles: "updated",
   reject: "rejected",
   suspend: "suspended",
   reactivate: "reactivated",

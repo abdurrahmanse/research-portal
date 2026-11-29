@@ -1,10 +1,11 @@
 "use client";
 
-import { ROLE_LABELS, ROLES, type Account, type Role } from "@repo/types";
+import type { Account, Role } from "@repo/types";
 import { Button } from "@repo/ui/button";
 import { Dialog } from "@repo/ui/dialog";
 import { useState } from "react";
 import { useAccountAction, type AccountAction } from "../hooks";
+import { RoleChecklist } from "./role-checklist";
 
 export interface PendingAction {
   kind: AccountAction["kind"];
@@ -12,6 +13,11 @@ export interface PendingAction {
 }
 
 const COPY = {
+  roles: {
+    title: "Change roles",
+    text: "Ended roles stay in the history. The person is signed out and told by email.",
+    confirm: "Save roles",
+  },
   approve: {
     title: "Approve account",
     text: "Confirm this person is faculty or staff, then choose their roles.",
@@ -42,7 +48,10 @@ export function ActionDialog({
   onClose: () => void;
 }) {
   const { kind, account } = action;
-  const [roles, setRoles] = useState<Role[]>([account.proposed_role]);
+  const needsRoles = kind === "approve" || kind === "roles";
+  const [roles, setRoles] = useState<Role[]>(
+    kind === "roles" ? account.roles : [account.proposed_role],
+  );
   const mutation = useAccountAction(onClose);
   const copy = COPY[kind];
 
@@ -60,24 +69,12 @@ export function ActionDialog({
       title={copy.title}
       description={`${account.name} (${account.email}). ${copy.text}`}
     >
-      {kind === "approve" ? (
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm font-semibold">Roles</legend>
-          {ROLES.map((role) => (
-            <label key={role} className="flex items-center gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                className="size-4"
-                checked={roles.includes(role)}
-                onChange={() => toggle(role)}
-              />
-              {ROLE_LABELS[role]}
-              {role === account.proposed_role ? (
-                <span className="text-xs text-muted">(invited as)</span>
-              ) : null}
-            </label>
-          ))}
-        </fieldset>
+      {needsRoles ? (
+        <RoleChecklist
+          selected={roles}
+          invitedAs={kind === "approve" ? account.proposed_role : undefined}
+          onToggle={toggle}
+        />
       ) : null}
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
@@ -88,10 +85,12 @@ export function ActionDialog({
             kind === "reject" || kind === "suspend" ? "danger" : "primary"
           }
           loading={mutation.isPending}
-          disabled={kind === "approve" && roles.length === 0}
+          disabled={needsRoles && roles.length === 0}
           onClick={() =>
             mutation.mutate(
-              kind === "approve" ? { kind, account, roles } : { kind, account },
+              kind === "approve" || kind === "roles"
+                ? { kind, account, roles }
+                : { kind, account },
             )
           }
         >

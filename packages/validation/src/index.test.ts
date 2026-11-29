@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   codeSchema,
+  digitsOnly,
+  passwordRules,
   emailSchema,
   newPasswordSchema,
   registerSchema,
@@ -32,5 +34,21 @@ describe("form schemas", () => {
       confirmPassword: "correct-horse-2",
     });
     expect(result.error?.issues[0]?.path).toEqual(["confirmPassword"]);
+  });
+});
+
+describe("sign-in helpers", () => {
+  it("cleans a pasted code", () => {
+    expect(digitsOnly(" 123-456 ")).toBe("123456");
+    expect(digitsOnly("1234567")).toBe("123456");
+  });
+
+  it("reports each password rule", () => {
+    expect(passwordRules("abc").map((r) => r.met)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(passwordRules("abcdefgh12").every((r) => r.met)).toBe(true);
   });
 });

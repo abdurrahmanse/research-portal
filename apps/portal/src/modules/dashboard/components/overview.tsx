@@ -1,7 +1,10 @@
 import type { S } from "@/lib/api";
 import { ProjectLink } from "@/modules/shared";
 import type { User } from "@repo/types";
-import { BarList, Card, PageHeader, StatCard } from "@repo/ui/data-display";
+import { BarList } from "@repo/ui/bar-list";
+import { Card } from "@repo/ui/card";
+import { PageHeader } from "@repo/ui/page-header";
+import { StatCard } from "@repo/ui/stat-card";
 import { EmptyState } from "@repo/ui/states";
 import { formatDateTime, humanize } from "@repo/utils";
 

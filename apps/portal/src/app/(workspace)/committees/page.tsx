@@ -1,7 +1,8 @@
 import { load, type S } from "@/lib/api";
 import { Action } from "@/modules/shared";
 import { requireUser } from "@repo/auth/server";
-import { Card, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { PageHeader } from "@repo/ui/page-header";
 import { humanize } from "@repo/utils";
 import type { Metadata } from "next";
 

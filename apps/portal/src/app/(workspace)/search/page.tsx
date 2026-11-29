@@ -1,6 +1,8 @@
 import { load, type S, type SearchParams } from "@/lib/api";
 import { Filter, ProjectLink } from "@/modules/shared";
-import { Card, DataTable, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { DataTable } from "@repo/ui/data-display";
+import { PageHeader } from "@repo/ui/page-header";
 import { Status } from "@repo/ui/status";
 import type { Metadata } from "next";
 import Link from "next/link";

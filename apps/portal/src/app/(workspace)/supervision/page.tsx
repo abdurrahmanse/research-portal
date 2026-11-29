@@ -1,6 +1,7 @@
 import { loadAll, type S } from "@/lib/api";
 import { ProjectList } from "@/modules/research";
-import { Card, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { PageHeader } from "@repo/ui/page-header";
 import { EmptyState } from "@repo/ui/states";
 import type { Metadata } from "next";
 

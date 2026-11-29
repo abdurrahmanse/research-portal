@@ -62,3 +62,31 @@ export const resetPasswordSchema = z
     confirmPassword: z.string(),
   })
   .refine(passwordsMatch, mismatch);
+
+export const CODE_TTL_SECONDS = 5 * 60;
+
+/** For the live checklist. The same rules as `newPasswordSchema`. */
+export const passwordRules = (password: string) => [
+  {
+    label: `At least ${PASSWORD_MIN_LENGTH} characters`,
+    met: password.length >= PASSWORD_MIN_LENGTH,
+  },
+  { label: "A letter", met: /\p{L}/u.test(password) },
+  { label: "A number", met: /\d/.test(password) },
+];
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name").max(120),
+});
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, "Enter your current password"),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(passwordsMatch, mismatch);
+
+/** Pasted codes often carry spaces or hyphens. */
+export const digitsOnly = (value: string) =>
+  value.replace(/\D/g, "").slice(0, CODE_LENGTH);

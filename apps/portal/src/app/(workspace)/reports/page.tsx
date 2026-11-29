@@ -1,5 +1,7 @@
 import { load, type S } from "@/lib/api";
-import { BarList, Card, PageHeader } from "@repo/ui/data-display";
+import { BarList } from "@repo/ui/bar-list";
+import { Card } from "@repo/ui/card";
+import { PageHeader } from "@repo/ui/page-header";
 import { humanize } from "@repo/utils";
 import type { Metadata } from "next";
 

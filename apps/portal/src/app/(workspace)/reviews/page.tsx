@@ -1,7 +1,9 @@
 import { load, type S, type SearchParams } from "@/lib/api";
 import { DecisionTable } from "@/modules/records";
 import { Pager, ProjectLink } from "@/modules/shared";
-import { Card, DataTable, PageHeader } from "@repo/ui/data-display";
+import { Card } from "@repo/ui/card";
+import { DataTable } from "@repo/ui/data-display";
+import { PageHeader } from "@repo/ui/page-header";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Reviews" };

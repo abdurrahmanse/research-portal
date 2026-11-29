@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { api, unwrap } from "@repo/api-client";
 import { Alert } from "@repo/ui/alert";
 import { Button } from "@repo/ui/button";
+import { PasswordField } from "@repo/ui/password-field";
 import { TextField } from "@repo/ui/text-field";
 import { loginSchema } from "@repo/validation";
 
@@ -51,9 +52,9 @@ export function LoginForm() {
         error={errors.email?.message}
         {...register("email")}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
+
         autoComplete="current-password"
         error={errors.password?.message}
         {...register("password")}
