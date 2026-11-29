@@ -86,6 +86,35 @@ test("committees, supervision and reports have content", async () => {
   await shot("reports");
 });
 
+test("moving between pages does not reload the application", async () => {
+  await open(page, "/");
+  await page.evaluate(() => Object.assign(window, { notReloaded: true }));
+  const stayed = () => page.evaluate(() => "notReloaded" in window);
+  const menu = page.getByRole("navigation", { name: "Main" }).first();
+
+  for (const [link, heading] of [
+    ["Students", "Students"],
+    ["Research Projects", "Research projects"],
+    ["Progress", "Progress"],
+    ["Thesis", "Thesis"],
+    ["Committees", "Committees"],
+  ] as const) {
+    await menu.getByRole("link", { name: link, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: heading, level: 1 }),
+    ).toBeVisible();
+    expect(await stayed(), link).toBe(true);
+  }
+  await page
+    .getByRole("textbox", { name: "Search by student ID, name or title" })
+    .fill("study");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Search", level: 1 }),
+  ).toBeVisible();
+  expect(await stayed(), "search").toBe(true);
+});
+
 test("a student ID opens the complete profile", async () => {
   await open(page, "/students");
   const studentNo = (
