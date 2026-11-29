@@ -1,20 +1,23 @@
 import secrets
 import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules import audit
-from app.modules.academic_structure import public as academic
-from app.modules.authentication.public import Permission, Principal
-from app.modules.certificates.models import SERIAL_NUMBER, IssuedDocument
-from app.modules.faculty import public as faculty
+from app.modules.authentication.public import Principal
+from app.modules.certificates import pdf, snapshot
+from app.modules.certificates.eligibility import require_eligible
+from app.modules.certificates.models import IssuedDocument
+from app.modules.certificates.repository import CertificateRepository
+from app.modules.certificates.schemas import IssuedOut, IssueIn, VerificationOut
 from app.modules.research import public as research
-from app.modules.students import public as students
-from app.modules.supervisors import public as supervisors
-from app.modules.workflow import public as workflow
-from app.shared.db import conflict, forbidden, next_number
+from app.shared.db import conflict, not_found
+from app.shared.schemas import Created, Page
 
 PREFIX = {
     "COMPLETION_CERTIFICATE": "CERT",
@@ -24,72 +27,56 @@ PREFIX = {
 }
 
 
-async def issue(
-    db: AsyncSession,
-    user: Principal,
-    project_id: uuid.UUID,
-    student_id: uuid.UUID,
-    kind: str,
-) -> IssuedDocument:
-    project = await research.require_view(db, user, project_id)
-    if kind == "COMPLETION_CERTIFICATE":
-        if Permission.CERTIFICATES_ISSUE not in user.permissions:
-            raise forbidden()
-        if project.status != "COMPLETED":
-            raise conflict("The research is not completed.")
-        if not project.verified:
-            raise conflict("This historical record has not been verified.")
-    elif (
-        Permission.CERTIFICATES_ISSUE not in user.permissions
-        and not await research.can_edit(db, user, project)
-    ):
-        raise forbidden()
-    members = await students.enrolled(
-        db, await research.enrollment_ids_of_project(db, project_id)
+@dataclass(frozen=True, slots=True)
+class Rendered:
+    file_name: str
+    content: bytes
+
+
+def _audit(db: AsyncSession, user: Principal, action: str, item_id: uuid.UUID) -> None:
+    audit.record(
+        db,
+        action,
+        actor_id=user.id,
+        target_type="issued_document",
+        target_id=str(item_id),
     )
-    member = next((m for m in members.values() if m.student_id == student_id), None)
-    if member is None:
-        raise conflict("This student is not part of the project.")
-    assignments = await supervisors.history(db, [project_id])
-    lead = [a for a in assignments if a.role == "SUPERVISOR"]
-    if not lead:
-        raise conflict("The project has no supervisor on record.")
-    teacher = await faculty.faculty_names(db, [lead[-1].faculty_id])
-    programs = await academic.programs_by_id(db, [project.program_id])
-    departments = await academic.department_names(db, [project.department_id])
-    number = await next_number(db, SERIAL_NUMBER)
+
+
+async def list_issued(
+    db: AsyncSession, user: Principal, filters: research.Filters
+) -> Page[IssuedOut]:
+    async def student_names(_: list[Any]) -> Callable[[Any], dict[str, Any]]:
+        return lambda r: {"student_name": r.snapshot["student"]}
+
+    return await research.record_page(
+        db, user, IssuedDocument, IssuedOut, filters, enrich=student_names
+    )
+
+
+async def issue(db: AsyncSession, user: Principal, body: IssueIn) -> Created:
+    project = await research.require_view(db, user, body.project_id)
+    await require_eligible(db, user, project, body.kind)
+    facts = await snapshot.take(db, project, body.student_id)
+    number = await CertificateRepository(db).next_serial()
     item = IssuedDocument(
         id=uuid.uuid4(),
-        project_id=project_id,
-        student_id=student_id,
-        kind=kind,
-        serial_no=f"{PREFIX[kind]}-{date.today().year}-{number:05d}",
+        **body.model_dump(),
+        serial_no=f"{PREFIX[body.kind]}-{date.today().year}-{number:05d}",
         verify_code=secrets.token_urlsafe(24),
-        snapshot={
-            "student": member.name,
-            "student_no": member.student_no,
-            "title": project.title,
-            "program": programs[project.program_id].name,
-            "department": departments[project.department_id],
-            "supervisor": teacher[lead[-1].faculty_id],
-        },
+        snapshot=facts,
         issued_by=user.name,
         issued_on=date.today(),
     )
     db.add(item)
-    workflow.record_event(
+    research.record_change(
         db,
-        project_id,
-        "document.issued",
-        f"{item.serial_no} issued for {member.name}",
-        user.name,
-    )
-    audit.record(
-        db,
+        user,
+        body.project_id,
         "certificate.issued",
-        actor_id=user.id,
+        f"{item.serial_no} issued for {facts['student']}",
         target_type="issued_document",
-        target_id=str(item.id),
+        target_id=item.id,
         details={"serial_no": item.serial_no},
     )
     try:
@@ -99,4 +86,49 @@ async def issue(
         raise conflict(
             "A valid certificate already exists. Revoke it before reissuing."
         ) from error
-    return item
+    return Created(id=item.id)
+
+
+async def revoke(
+    db: AsyncSession, actor: Principal, item_id: uuid.UUID, reason: str
+) -> None:
+    item = await CertificateRepository(db).get(item_id)
+    await research.require_view(db, actor, item.project_id)
+    if item.status == "REVOKED":
+        raise conflict("It is already revoked.")
+    item.status, item.revoked_reason = "REVOKED", reason
+    _audit(db, actor, "certificate.revoked", item.id)
+    await db.commit()
+
+
+async def render_pdf(
+    db: AsyncSession, user: Principal, item_id: uuid.UUID, app_url: str
+) -> Rendered:
+    item = await CertificateRepository(db).get(item_id)
+    await research.require_view(db, user, item.project_id)
+    content = pdf.render(
+        item.kind,
+        item.serial_no,
+        item.issued_on.isoformat(),
+        item.snapshot,
+        f"{app_url}/verify/{item.verify_code}",
+        item.status == "REVOKED",
+    )
+    _audit(db, user, "certificate.downloaded", item.id)
+    await db.commit()
+    return Rendered(f"{item.serial_no}.pdf", content)
+
+
+async def verify(db: AsyncSession, code: str) -> VerificationOut:
+    item = await CertificateRepository(db).by_code(code)
+    if item is None:
+        raise not_found()
+    return VerificationOut(
+        valid=item.status == "ISSUED",
+        kind=item.kind,
+        serial_no=item.serial_no,
+        student=item.snapshot["student"],
+        program=item.snapshot["program"],
+        title=item.snapshot["title"],
+        issued_on=item.issued_on,
+    )

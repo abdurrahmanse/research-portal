@@ -29,7 +29,7 @@ async def add_publication(
 @router.post("/{publication_id}/status", status_code=204)
 async def set_status(
     publication_id: uuid.UUID,
-    body: schemas.StatusIn,
+    body: schemas.PublicationStatusIn,
     user: CurrentUser,
     db: Database,
 ) -> None:

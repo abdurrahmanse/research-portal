@@ -13,8 +13,8 @@ from app.modules.research.schemas import (
     ProjectDetail,
     ProjectIn,
     ProjectRow,
+    ProjectStatusIn,
     ReopenIn,
-    StatusIn,
     SupervisorIn,
 )
 from app.modules.students import public as students
@@ -80,7 +80,7 @@ async def assign_supervisor(
 
 @router.post("/{project_id}/status", status_code=204)
 async def change_status(
-    project_id: uuid.UUID, body: StatusIn, user: CurrentUser, db: Database
+    project_id: uuid.UUID, body: ProjectStatusIn, user: CurrentUser, db: Database
 ) -> None:
     project = await access.require_manage(db, user, project_id)
     if project.status == "COMPLETED":

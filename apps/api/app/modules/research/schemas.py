@@ -88,6 +88,6 @@ class ReopenIn(Input):
     reason: str = Field(min_length=5, max_length=500)
 
 
-class StatusIn(Input):
+class ProjectStatusIn(Input):
     status: Literal["ACTIVE", "ON_HOLD", "DISCONTINUED"]
     reason: str = Field(min_length=5, max_length=500)

@@ -2360,6 +2360,32 @@
         "title": "ProjectRow",
         "type": "object"
       },
+      "ProjectStatusIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "ON_HOLD",
+              "DISCONTINUED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "ProjectStatusIn",
+        "type": "object"
+      },
       "ProposalIn": {
         "additionalProperties": false,
         "properties": {
@@ -2605,6 +2631,40 @@
           "published_on"
         ],
         "title": "PublicationOut",
+        "type": "object"
+      },
+      "PublicationStatusIn": {
+        "additionalProperties": false,
+        "properties": {
+          "published_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "UNDER_REVIEW",
+              "ACCEPTED",
+              "PUBLISHED",
+              "REJECTED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "PublicationStatusIn",
         "type": "object"
       },
       "RegisterRequest": {
@@ -3680,66 +3740,6 @@
           "created_at"
         ],
         "title": "VersionOut",
-        "type": "object"
-      },
-      "app__modules__publications__router__StatusIn": {
-        "additionalProperties": false,
-        "properties": {
-          "published_on": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Published On"
-          },
-          "status": {
-            "enum": [
-              "DRAFT",
-              "SUBMITTED",
-              "UNDER_REVIEW",
-              "ACCEPTED",
-              "PUBLISHED",
-              "REJECTED"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "title": "StatusIn",
-        "type": "object"
-      },
-      "app__modules__research__schemas__StatusIn": {
-        "additionalProperties": false,
-        "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 5,
-            "title": "Reason",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "ACTIVE",
-              "ON_HOLD",
-              "DISCONTINUED"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "reason"
-        ],
-        "title": "StatusIn",
         "type": "object"
       }
     }
@@ -6308,7 +6308,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__research__schemas__StatusIn"
+                "$ref": "#/components/schemas/ProjectStatusIn"
               }
             }
           },
@@ -6710,7 +6710,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__publications__router__StatusIn"
+                "$ref": "#/components/schemas/PublicationStatusIn"
               }
             }
           },

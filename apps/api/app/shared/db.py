@@ -30,7 +30,7 @@ def one_of(column: str, values: Sequence[str]) -> str:
 async def get_or_404[T](db: AsyncSession, model: type[T], item_id: uuid.UUID) -> T:
     item = await db.get(model, item_id)
     if item is None:
-        raise AppError(404, "NOT_FOUND", "The record was not found.")
+        raise not_found()
     return item
 
 
@@ -51,6 +51,10 @@ async def paginate(
 async def next_number(db: AsyncSession, sequence: DatabaseSequence) -> int:
     """A number no other request can receive. Gaps are possible and harmless."""
     return int(await db.scalar(select(sequence.next_value())) or 0)
+
+
+def not_found() -> AppError:
+    return AppError(404, "NOT_FOUND", "The record was not found.")
 
 
 def conflict(message: str) -> AppError:

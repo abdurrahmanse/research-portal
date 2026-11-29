@@ -321,6 +321,7 @@ __all__ = [
     "Brief",
     "DecisionAuthority",
     "Filters",
+    "ResearchProject",
     "active_ids",
     "briefs",
     "can_edit",

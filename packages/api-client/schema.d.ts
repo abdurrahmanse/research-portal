@@ -1977,6 +1977,16 @@ export interface components {
             /** Verified */
             verified: boolean;
         };
+        /** ProjectStatusIn */
+        ProjectStatusIn: {
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "ON_HOLD" | "DISCONTINUED";
+        };
         /** ProposalIn */
         ProposalIn: {
             /**
@@ -2078,6 +2088,16 @@ export interface components {
             venue: string;
             /** Venue Type */
             venue_type: string;
+        };
+        /** PublicationStatusIn */
+        PublicationStatusIn: {
+            /** Published On */
+            published_on?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "ACCEPTED" | "PUBLISHED" | "REJECTED";
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -2528,26 +2548,6 @@ export interface components {
             uploaded_by: string;
             /** Version No */
             version_no: number;
-        };
-        /** StatusIn */
-        app__modules__publications__router__StatusIn: {
-            /** Published On */
-            published_on?: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "ACCEPTED" | "PUBLISHED" | "REJECTED";
-        };
-        /** StatusIn */
-        app__modules__research__schemas__StatusIn: {
-            /** Reason */
-            reason: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ACTIVE" | "ON_HOLD" | "DISCONTINUED";
         };
     };
     responses: never;
@@ -4252,7 +4252,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__research__schemas__StatusIn"];
+                "application/json": components["schemas"]["ProjectStatusIn"];
             };
         };
         responses: {
@@ -4483,7 +4483,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__publications__router__StatusIn"];
+                "application/json": components["schemas"]["PublicationStatusIn"];
             };
         };
         responses: {

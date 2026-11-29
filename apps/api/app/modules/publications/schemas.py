@@ -33,6 +33,6 @@ class PublicationIn(Input):
     published_on: date | None = None
 
 
-class StatusIn(Input):
+class PublicationStatusIn(Input):
     status: Status
     published_on: date | None = None
