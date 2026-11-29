@@ -116,10 +116,13 @@ async def app() -> AsyncIterator[FastAPI]:
     async with LifespanManager(application):
         await clear_redis(application)
         async with application.state.session_factory() as db:
+            # Test-only: skips the append-only triggers while emptying tables.
+            await db.execute(text("SET LOCAL session_replication_role = replica"))
             await db.execute(
                 text(
                     "TRUNCATE users, role_assignments, teacher_invitations, "
-                    "user_sessions, trusted_devices, email_outbox CASCADE"
+                    "user_sessions, trusted_devices, email_outbox, departments, "
+                    "workflow_templates, academic_sessions, students CASCADE"
                 )
             )
             await db.commit()

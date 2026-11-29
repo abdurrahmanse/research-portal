@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     brevo_api_key: SecretStr = SecretStr("")
     email_from_address: str = ""
     email_from_name: str = "Research Portal"
+    # Private uploads. Outside every web root and ignored by Git.
+    storage_dir: str = str(ENV_FILE.parent / "var" / "storage")
 
     @property
     def is_production(self) -> bool:

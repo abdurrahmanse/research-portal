@@ -32,14 +32,28 @@ class EmailSender(Protocol):
 
 
 class ConsoleEmailSender:
-    """Development only. Settings refuse this driver in production."""
+    """Development only. Settings refuse this driver in production.
+
+    Prints each message and keeps a copy in a local, git-ignored log file.
+    """
+
+    def __init__(self, log_path: Path | None = None) -> None:
+        self._log_path = log_path
 
     async def send(self, message: EmailMessage) -> None:
-        print(
+        entry = (
             f"\n[dev email] To: {message.to}\nSubject: {message.subject}\n"
-            f"{message.text}\n",
-            flush=True,
+            f"{message.text}\n"
         )
+        print(entry, flush=True)
+        if self._log_path:
+            await asyncio.to_thread(self._append, entry)
+
+    def _append(self, entry: str) -> None:
+        assert self._log_path is not None  # noqa: S101
+        self._log_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._log_path.open("a", encoding="utf-8") as file:
+            file.write(entry)
 
 
 class FileEmailSender:
@@ -81,7 +95,7 @@ class BrevoEmailSender:
 
 def build_email_sender(settings: Settings, client: httpx.AsyncClient) -> EmailSender:
     if settings.email_driver == "console":
-        return ConsoleEmailSender()
+        return ConsoleEmailSender(Path(settings.storage_dir).parent / "dev-mail.log")
     if settings.email_driver == "file":
         return FileEmailSender(settings.email_file_path)
     return BrevoEmailSender(settings, client)

@@ -11,8 +11,26 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.core.config import Settings, get_settings
 from app.core.errors import error_response, register_error_handlers
 from app.core.logging import configure_logging
+from app.modules.academic_structure.router import router as academic_structure_router
 from app.modules.administration.router import router as administration_router
+from app.modules.archive.router import router as archive_router
+from app.modules.audit.router import router as audit_router
 from app.modules.authentication.router import router as authentication_router
+from app.modules.certificates.router import public_router
+from app.modules.certificates.router import router as certificates_router
+from app.modules.committees.router import router as committees_router
+from app.modules.dashboard.router import router as dashboard_router
+from app.modules.documents.router import router as documents_router
+from app.modules.faculty.router import router as faculty_router
+from app.modules.presentations.router import router as presentations_router
+from app.modules.progress.router import router as progress_router
+from app.modules.proposals.router import router as proposals_router
+from app.modules.publications.router import router as publications_router
+from app.modules.research.router import router as research_router
+from app.modules.reviews.router import router as reviews_router
+from app.modules.students.router import router as students_router
+from app.modules.thesis.router import router as thesis_router
+from app.modules.workflow.router import router as workflow_router
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -86,6 +104,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Each module adds its router here.
     api.include_router(authentication_router)
     api.include_router(administration_router)
+    for feature_router in (
+        academic_structure_router,
+        faculty_router,
+        students_router,
+        research_router,
+        workflow_router,
+        documents_router,
+        proposals_router,
+        committees_router,
+        reviews_router,
+        presentations_router,
+        progress_router,
+        thesis_router,
+        publications_router,
+        certificates_router,
+        archive_router,
+        dashboard_router,
+        audit_router,
+        public_router,
+    ):
+        api.include_router(feature_router)
     app.include_router(api)
     return app
 

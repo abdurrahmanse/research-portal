@@ -9,8 +9,23 @@ from app.core.config import get_settings
 # Importing each module's models registers its tables for autogenerate.
 from app.infrastructure import outbox  # noqa: F401
 from app.infrastructure.database import Base
+from app.modules.academic_structure import models as academic_structure_models  # noqa: F401
 from app.modules.audit import models as audit_models  # noqa: F401
 from app.modules.authentication import models as auth_models  # noqa: F401
+from app.modules.certificates import models as certificates_models  # noqa: F401
+from app.modules.committees import models as committees_models  # noqa: F401
+from app.modules.documents import models as documents_models  # noqa: F401
+from app.modules.faculty import models as faculty_models  # noqa: F401
+from app.modules.presentations import models as presentations_models  # noqa: F401
+from app.modules.progress import models as progress_models  # noqa: F401
+from app.modules.proposals import models as proposals_models  # noqa: F401
+from app.modules.publications import models as publications_models  # noqa: F401
+from app.modules.research import models as research_models  # noqa: F401
+from app.modules.reviews import models as reviews_models  # noqa: F401
+from app.modules.students import models as students_models  # noqa: F401
+from app.modules.supervisors import models as supervisors_models  # noqa: F401
+from app.modules.thesis import models as thesis_models  # noqa: F401
+from app.modules.workflow import models as workflow_models  # noqa: F401
 
 config = context.config
 

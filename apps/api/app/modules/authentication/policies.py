@@ -35,14 +35,52 @@ class Permission(StrEnum):
     ACCOUNTS_APPROVE = "accounts:approve"
     ACCOUNTS_SUSPEND = "accounts:suspend"
     INVITATIONS_MANAGE = "invitations:manage"
+    STRUCTURE_MANAGE = "structure:manage"
+    FACULTY_MANAGE = "faculty:manage"
+    STUDENTS_MANAGE = "students:manage"
+    # Create and manage research within the user's scope.
+    RESEARCH_MANAGE = "research:manage"
+    # See research of every department / of the user's own department.
+    RESEARCH_VIEW_ALL = "research:view-all"
+    RESEARCH_VIEW_DEPARTMENT = "research:view-department"
+    COMMITTEES_MANAGE = "committees:manage"
+    DECISIONS_RECORD = "decisions:record"
+    CERTIFICATES_ISSUE = "certificates:issue"
+    AUDIT_VIEW = "audit:view"
 
 
+_RESEARCH_ADMINISTRATION = frozenset(
+    {
+        Permission.STRUCTURE_MANAGE,
+        Permission.FACULTY_MANAGE,
+        Permission.STUDENTS_MANAGE,
+        Permission.RESEARCH_MANAGE,
+        Permission.RESEARCH_VIEW_ALL,
+        Permission.COMMITTEES_MANAGE,
+        Permission.DECISIONS_RECORD,
+        Permission.CERTIFICATES_ISSUE,
+        Permission.AUDIT_VIEW,
+    }
+)
+
+# Faculty get no account-wide research permission: access comes from being
+# assigned to a project or to a committee that handles it.
 _GRANTS: dict[Role, frozenset[Permission]] = {
     Role.SUPER_ADMIN: frozenset(Permission),
-    Role.RESEARCH_ADMINISTRATOR: frozenset(),
-    Role.DEPARTMENT_COORDINATOR: frozenset(),
+    Role.RESEARCH_ADMINISTRATOR: _RESEARCH_ADMINISTRATION,
+    Role.DEPARTMENT_COORDINATOR: frozenset(
+        {
+            Permission.STUDENTS_MANAGE,
+            Permission.RESEARCH_MANAGE,
+            Permission.RESEARCH_VIEW_DEPARTMENT,
+            Permission.COMMITTEES_MANAGE,
+            Permission.DECISIONS_RECORD,
+        }
+    ),
     Role.FACULTY: frozenset(),
-    Role.RESEARCH_OFFICE_STAFF: frozenset(),
+    Role.RESEARCH_OFFICE_STAFF: frozenset(
+        {Permission.RESEARCH_VIEW_ALL, Permission.CERTIFICATES_ISSUE}
+    ),
 }
 
 # Stronger authentication: a code at every sign-in and a short session.

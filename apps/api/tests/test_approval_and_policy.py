@@ -64,7 +64,8 @@ async def test_approval_grants_the_chosen_roles_and_sends_a_notice(
     teacher = new_browser()
     await sign_in(teacher, inbox, EMAIL)
     me = (await teacher.get(f"{API}/me")).json()
-    assert me["permissions"] == []
+    assert "accounts:approve" not in me["permissions"]
+    assert "research:manage" in me["permissions"]
 
 
 async def test_rejection_blocks_sign_in(
