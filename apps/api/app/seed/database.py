@@ -10,7 +10,7 @@ from app.seed.data.accounts import DEMO_DOMAIN
 
 RESEARCH_TABLES = (
     "departments, workflow_templates, students, faculty_profiles, committees, "
-    "research_projects, case_events"
+    "research_projects, case_events, academic_sessions"
 )
 # Starts the number sequences after the highest number already in use.
 SYNC_SEQUENCES = """
