@@ -4,6 +4,7 @@ import ast
 from pathlib import Path
 
 from app.main import create_app
+from tests.conftest import make_settings
 
 APP = Path(__file__).parents[1] / "app"
 # What one module may import from another.
@@ -129,7 +130,8 @@ def test_routers_only_translate_http():
 
 def test_api_type_names_do_not_depend_on_file_paths() -> None:
     """Two schemas with one name get their module path in the public contract."""
-    schemas = create_app().openapi()["components"]["schemas"]
+    # Explicit settings: this must not depend on a local `.env` file.
+    schemas = create_app(make_settings()).openapi()["components"]["schemas"]
     assert [name for name in schemas if name.startswith("app__")] == []
 
 
