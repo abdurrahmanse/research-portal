@@ -17,6 +17,7 @@ export const API_ENV = {
   SECRET_KEY: "end-to-end-test-secret-not-used-anywhere-else",
   EMAIL_DRIVER: "file",
   EMAIL_FILE_PATH: MAIL_FILE,
+  STORAGE_DIR: resolve("e2e/.storage"),
 };
 
 export const WEB_ENV = {

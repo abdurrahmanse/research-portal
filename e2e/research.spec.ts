@@ -1,0 +1,192 @@
+// Every workspace page must show the demo research, through the real stack.
+import { expect, test, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { API_ENV } from "./env";
+import { open, signIn } from "./helpers";
+
+const PASSWORD = "Demo-e2e-password-1";
+const SHOTS = process.env.SCREENSHOT_DIR;
+
+test.describe.configure({ mode: "serial" });
+
+let page: Page;
+const failures: string[] = [];
+
+test.beforeAll(async ({ browser }) => {
+  execFileSync(
+    "uv",
+    ["run", "--directory", "apps/api", "python", "-m", "app.seed", "--reset"],
+    {
+      env: { ...process.env, ...API_ENV, DEMO_PASSWORD: PASSWORD },
+      stdio: "pipe",
+    },
+  );
+  page = await (
+    await browser.newContext({ viewport: { width: 1366, height: 900 } })
+  ).newPage();
+  page.on("response", (response) => {
+    if (response.status() >= 500)
+      failures.push(`${response.status()} ${response.url()}`);
+  });
+});
+
+test.afterAll(async () => {
+  await page.context().close();
+});
+
+const shot = async (name: string) => {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
+
+test("the dashboard shows research figures", async () => {
+  await signIn(page, "research.admin@demo.example.edu", PASSWORD);
+  await expect(
+    page.getByText("Research projects", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Recent activity" }),
+  ).toBeVisible();
+  await expect(page.getByText("Nothing is waiting")).toHaveCount(0);
+  await shot("dashboard");
+});
+
+const LISTS: [string, string][] = [
+  ["/students", "students"],
+  ["/projects", "projects"],
+  ["/proposals", "proposals"],
+  ["/reviews", "reviews"],
+  ["/presentations", "presentations"],
+  ["/progress", "progress"],
+  ["/thesis", "thesis"],
+  ["/publications", "publications"],
+  ["/documents", "certificates"],
+  ["/documents?tab=files", "files"],
+  ["/archive", "archive"],
+];
+
+for (const [path, name] of LISTS) {
+  test(`${name} lists records`, async () => {
+    await open(page, path);
+    await expect(page.locator("main tbody tr").first()).toBeVisible();
+    if (["students", "reviews"].includes(name)) await shot(name);
+  });
+}
+
+test("committees, supervision and reports have content", async () => {
+  await open(page, "/committees");
+  await expect(page.getByRole("heading", { name: "CSE ACPC" })).toBeVisible();
+  await open(page, "/supervision");
+  await expect(
+    page.getByRole("heading", { name: /active\)$/ }).first(),
+  ).toBeVisible();
+  await open(page, "/reports");
+  await expect(
+    page.getByText("Computer Science and Engineering").first(),
+  ).toBeVisible();
+  await shot("reports");
+});
+
+test("a student ID opens the complete profile", async () => {
+  await open(page, "/students");
+  const studentNo = (
+    await page.locator("main tbody tr td").first().innerText()
+  ).trim();
+  await page
+    .getByRole("textbox", { name: "Search by student ID, name or title" })
+    .fill(studentNo);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/students\/[0-9a-f-]{36}$/);
+  await expect(
+    page.getByRole("heading", { name: "Supervision history" }),
+  ).toBeVisible();
+  await shot("student-profile");
+  for (const tab of [
+    "Timeline",
+    "Committee decisions",
+    "Documents",
+    "Presentations",
+    "Thesis",
+  ]) {
+    await page
+      .getByRole("navigation", { name: "Sections" })
+      .getByRole("link", { name: tab, exact: true })
+      .click();
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText("This page could not be loaded")).toHaveCount(
+      0,
+    );
+  }
+});
+
+test("a decision recorded in the browser advances the workflow", async () => {
+  await open(page, "/reviews");
+  const row = page.locator("main tbody tr").first();
+  await row.getByRole("link").first().click();
+  await expect(
+    page.getByRole("button", { name: "Record decision" }),
+  ).toBeVisible();
+  await shot("project-workflow");
+  await page.getByRole("button", { name: "Record decision" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Outcome").selectOption("APPROVED");
+  await dialog.getByLabel("Decided by").fill("End-to-end committee");
+  await dialog
+    .getByLabel("Comment")
+    .fill("Approved during the end-to-end test.");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Decision recorded.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Record decision" }),
+  ).toHaveCount(0);
+});
+
+test("a certificate downloads and verifies without signing in", async ({
+  browser,
+}) => {
+  await open(page, "/documents");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download PDF" }).first().click();
+  expect((await download).suggestedFilename()).toMatch(/^CERT-.*\.pdf$/);
+  const url = await page
+    .getByRole("link", { name: "Verification page" })
+    .first()
+    .getAttribute("href");
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.goto(url!);
+  await expect(stranger.getByText("This document is valid.")).toBeVisible();
+  await stranger.context().close();
+});
+
+test("administration pages show structure, faculty and the audit log", async ({
+  browser,
+}) => {
+  // These need Super Admin, created by the authentication journeys.
+  const context = await browser.newContext();
+  const admin = await context.newPage();
+  await signIn(admin, "admin@uni.edu", "correct-horse-42");
+  for (const [path, heading] of [
+    ["/admin/academic", "Academic structure"],
+    ["/admin/faculty", "Faculty"],
+    ["/admin/audit", "Audit log"],
+  ] as const) {
+    await open(admin, path);
+    await expect(
+      admin.getByRole("heading", { name: heading, level: 1 }),
+    ).toBeVisible();
+    await expect(admin.locator("main tbody tr").first()).toBeVisible();
+  }
+  await context.close();
+});
+
+test("a faculty member sees only their own research", async ({ browser }) => {
+  const all = await (await page.request.get("/api/v1/dashboard")).json();
+  const context = await browser.newContext();
+  const faculty = await context.newPage();
+  await signIn(faculty, "faculty.cse@demo.example.edu", PASSWORD);
+  const mine = await (await faculty.request.get("/api/v1/dashboard")).json();
+  expect(mine.projects_total).toBeGreaterThan(0);
+  expect(mine.projects_total).toBeLessThan(all.projects_total);
+  expect((await faculty.request.get("/api/v1/audit-logs")).status()).toBe(403);
+  await context.close();
+  expect(failures).toEqual([]);
+});

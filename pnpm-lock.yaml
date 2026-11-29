@@ -195,6 +195,9 @@ importers:
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@repo/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       lucide-react:
         specifier: 1.84.0
         version: 1.84.0(@types/react@19.2.18)(react@19.2.8)

@@ -38,9 +38,13 @@ yarn-error.log*
 *.pem
 .playwright-mcp/
 e2e/.mail.jsonl
+e2e/.storage/
 test-results/
 playwright-report/
 
 # Any other env file is private too; the example is the only one committed.
 .env.*
 !.env.example
+
+# Local uploads and development mail.
+var/
