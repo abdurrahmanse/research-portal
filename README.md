@@ -4,9 +4,9 @@ A system for **university teachers** to manage student research: supervision,
 proposals, committee approvals, thesis records, certificates and publications.
 Students do not sign in; their research history is kept as records.
 
-> **Status:** early development. M01 Authentication and Authorization is built
-> and tested; sending through a real Brevo account is still to be verified. See
-> the [feature plan](docs/FEATURES.md).
+> **Status:** development build with demo data. All modules M01 to M20 have a
+> first working version; several are partial. See the
+> [feature plan](docs/FEATURES.md) for what each one still lacks.
 
 ## Documentation
 
@@ -51,6 +51,22 @@ pnpm dev                # three web apps, the API and the email worker
 ```
 
 Open <http://localhost:3001>. Use this address, not the individual app ports.
+
+### Demo data
+
+```sh
+pnpm db:seed                 # an empty research database
+pnpm db:seed --reset         # replace earlier demo data
+```
+
+It creates invented departments, teachers, students and about eight years of
+research, including legacy and running projects, and prints the demo sign-in
+accounts with a new password. Set `DEMO_PASSWORD` to choose it. Seeding refuses
+to run in production or against a remote database. `--reset` removes **all**
+research records, but never non-demo sign-in accounts or the audit log.
+
+With the `console` email driver, sign-in codes appear in the worker output and in
+`var/dev-mail.log`. Uploaded and demo files are stored in `var/storage`.
 
 ### The first administrator
 

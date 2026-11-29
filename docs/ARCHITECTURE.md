@@ -62,6 +62,13 @@ share one address and one set of per-address limits.
 
 ## Alignment with the blueprints
 
+Module-by-module gaps are in the
+[feature plan](FEATURES.md#what-each-module-has-and-what-it-lacks). Record rows
+below that say "Later" predate the first version of M02 to M20: private file
+storage and certificate PDFs now exist, while malware scanning does not. List
+screens use server-rendered tables; TanStack Table, the command palette and a
+chart library are not used. Cursor pagination applies to the larger lists.
+
 Status values: **Aligned**, **Partial**, **Later** (arrives with a module).
 
 ### Repository and backend
