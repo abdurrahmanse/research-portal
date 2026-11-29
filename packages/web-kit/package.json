@@ -1,0 +1,37 @@
+{
+  "name": "@repo/web-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js components and server helpers shared by the web apps.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./action": "./action.tsx",
+    "./nav-link": "./nav-link.tsx",
+    "./search-form": "./search-form.tsx",
+    "./server-api": "./server-api.ts",
+    "./route-error": "./route-error.tsx"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/api-client": "workspace:*",
+    "@repo/auth": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "@repo/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "26.4.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "eslint": "10.9.1",
+    "typescript": "7.0.2"
+  }
+}

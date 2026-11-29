@@ -59,3 +59,9 @@ export async function unwrap<T>(request: Promise<Outcome<T>>): Promise<T> {
   }
   return data as T;
 }
+
+/** A message fit to show the user. */
+export const errorMessage = (error: unknown) =>
+  error instanceof ApiFailure
+    ? error.message
+    : "Something went wrong. Please try again.";
