@@ -53,6 +53,9 @@ importers:
       '@repo/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@repo/web-kit':
+        specifier: workspace:*
+        version: link:../../packages/web-kit
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.2.18)(react@19.2.8)
@@ -140,6 +143,9 @@ importers:
       '@repo/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@repo/web-kit':
+        specifier: workspace:*
+        version: link:../../packages/web-kit
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.2.18)(react@19.2.8)
@@ -210,6 +216,9 @@ importers:
       '@repo/utils':
         specifier: workspace:*
         version: link:../../packages/utils
+      '@repo/web-kit':
+        specifier: workspace:*
+        version: link:../../packages/web-kit
       lucide-react:
         specifier: 1.84.0
         version: 1.84.0(@types/react@19.2.18)(react@19.2.8)
@@ -432,6 +441,9 @@ importers:
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.2.18)(react@19.2.8)
+      '@tanstack/react-table':
+        specifier: ^8.21.3
+        version: 8.21.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -460,6 +472,9 @@ importers:
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@testing-library/user-event':
+        specifier: 14.6.13
+        version: 14.6.13(@testing-library/dom@10.4.2)
       '@types/node':
         specifier: 26.4.1
         version: 26.4.1
@@ -528,6 +543,52 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.4.1)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.4.1)(jiti@2.7.0))
+
+  packages/web-kit:
+    dependencies:
+      '@repo/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@repo/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@repo/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@repo/utils':
+        specifier: workspace:*
+        version: link:../utils
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@babel/core@8.0.1)(@playwright/test@1.65.1)(@types/node@26.4.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: 19.2.8
+        version: 19.2.8(react@19.2.8)
+    devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 26.4.1
+        version: 26.4.1
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: 19.2.5
+        version: 19.2.5(@types/react@19.2.18)
+      eslint:
+        specifier: 10.9.1
+        version: 10.9.1(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
 
 packages:
 
@@ -1522,6 +1583,17 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  '@tanstack/react-table@8.21.3':
+    resolution: {integrity: sha512-5nNMTSETP4ykGegmVkhjcS8tTLW6Vl4axfEGQN3v0zdHYbK4UfoqfPChclTrJ4EoK9QynqAu9oUf8VEmrpZ5Ww==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@tanstack/table-core@8.21.3':
+    resolution: {integrity: sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg==}
+    engines: {node: '>=12'}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -3642,6 +3714,14 @@ snapshots:
       react: 19.2.8
     optionalDependencies:
       '@types/react': 19.2.18
+
+  '@tanstack/react-table@8.21.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@tanstack/table-core': 8.21.3
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+
+  '@tanstack/table-core@8.21.3': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:

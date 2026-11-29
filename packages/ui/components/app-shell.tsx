@@ -1,45 +1,12 @@
-import { cn } from "@repo/utils";
 import type { ReactNode } from "react";
+import { SidebarNav } from "./shell/sidebar-nav";
+import type { LinkRenderer, NavItem } from "./shell/types";
 
-export interface NavItem {
-  label: string;
-  /** Omitted while the module is not built yet. */
-  href?: string;
-  current?: boolean;
-}
+export type { LinkRenderer, NavItem };
 
-function Navigation({ items }: { items: NavItem[] }) {
-  return (
-    <nav aria-label="Main">
-      <ul className="grid gap-1">
-        {items.map((item) => (
-          <li key={item.label}>
-            {item.href ? (
-              // A plain link: some targets live in another Next.js zone.
-              <a
-                href={item.href}
-                aria-current={item.current ? "page" : undefined}
-                className={cn(
-                  "block rounded-lg px-3 py-2 text-sm font-medium text-white hover:bg-white/10",
-                  item.current && "bg-white/15",
-                )}
-              >
-                {item.label}
-              </a>
-            ) : (
-              <span className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-white/60">
-                {item.label}
-                <span className="rounded border border-white/30 px-1.5 text-[0.65rem]">
-                  Planned
-                </span>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
+const plainLink: LinkRenderer = ({ external: _external, ...props }) => (
+  <a {...props} />
+);
 
 /** Sidebar, top bar and content. Navigation collapses on small screens. */
 export function AppShell({
@@ -47,12 +14,16 @@ export function AppShell({
   items,
   topBar,
   children,
+  renderLink = plainLink,
 }: {
   title: string;
   items: NavItem[];
   topBar: ReactNode;
   children: ReactNode;
+  /** The app passes its router's link, so pages change without a reload. */
+  renderLink?: LinkRenderer;
 }) {
+  const navigation = <SidebarNav items={items} renderLink={renderLink} />;
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
       <aside className="bg-navigation p-4 md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
@@ -60,14 +31,12 @@ export function AppShell({
           {title}
           <span className="mt-1 block h-0.5 w-10 bg-accent" />
         </p>
-        <div className="hidden md:block">
-          <Navigation items={items} />
-        </div>
+        <div className="hidden md:block">{navigation}</div>
         <details className="md:hidden">
           <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-white">
             Menu
           </summary>
-          <Navigation items={items} />
+          {navigation}
         </details>
       </aside>
       <div className="min-w-0">
