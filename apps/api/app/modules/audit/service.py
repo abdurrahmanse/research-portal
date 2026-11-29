@@ -2,10 +2,13 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditLog
+from app.modules.audit.repository import AuditRepository
+from app.modules.audit.schemas import AuditOut
+from app.shared.pagination import encode_cursor
+from app.shared.schemas import Page
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,13 +21,7 @@ async def new_browser_for(
     db: AsyncSession, actor_id: uuid.UUID, user_agent: str | None
 ) -> bool:
     """True when the account has signed in before, but never with this browser."""
-    agents = set(
-        await db.scalars(
-            select(AuditLog.user_agent)
-            .where(AuditLog.actor_id == actor_id, AuditLog.action == "auth.signed_in")
-            .distinct()
-        )
-    )
+    agents = await AuditRepository(db).sign_in_agents(actor_id)
     return bool(agents) and (user_agent[:400] if user_agent else None) not in agents
 
 
@@ -50,4 +47,17 @@ def record(
             user_agent=info.user_agent[:400] if info.user_agent else None,
             details=details,
         )
+    )
+
+
+async def history(
+    db: AsyncSession, action_prefix: str | None, cursor: str | None, limit: int
+) -> Page[AuditOut]:
+    # One extra row tells whether another page exists.
+    rows = list(await AuditRepository(db).newest(action_prefix, cursor, limit + 1))
+    more = len(rows) > limit
+    rows = rows[:limit]
+    return Page(
+        items=[AuditOut.model_validate(r) for r in rows],
+        next_cursor=encode_cursor(rows[-1].occurred_at, rows[-1].id) if more else None,
     )

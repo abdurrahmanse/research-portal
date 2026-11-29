@@ -3,8 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.infrastructure import outbox
-from app.modules.administration import schemas
+from app.modules.administration import schemas, service
 from app.modules.authentication.dependencies import (
     Accounts,
     Database,
@@ -92,10 +91,7 @@ async def email_deliveries(
     _: Viewer, db: Database, limit: PageSize = 50
 ) -> list[schemas.DeliveryResponse]:
     """Delivery status only. Message bodies are never readable here."""
-    return [
-        schemas.DeliveryResponse.model_validate(item)
-        for item in await outbox.recent(db, limit)
-    ]
+    return await service.email_deliveries(db, limit)
 
 
 @router.get("/invitations")
