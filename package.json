@@ -3,12 +3,23 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "turbo run dev dev:worker",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "format": "prettier --write \"**/*.{ts,tsx,md,css}\"",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,css}\"",
+    "setup:env": "node scripts/setup-env.mjs",
+    "db:migrate": "uv run --directory apps/api alembic upgrade head",
+    "teacher": "uv run --directory apps/api research-portal",
+    "contract:generate": "pnpm --filter api contract && pnpm --filter @repo/api-client generate",
+    "contract:check": "pnpm contract:generate && git diff --exit-code -- packages/api-client",
+    "audit:deps": "pnpm audit --audit-level high && pnpm --filter api run audit:python",
+    "verify": "pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build",
+    "test:e2e": "node e2e/run.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "prettier": "3.9.6",
     "turbo": "^2.11.13",
     "typescript": "7.0.2"
@@ -16,5 +27,7 @@
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=24"
-  }
+  },
+  "description": "Research supervision and thesis management for university teachers.",
+  "author": "Abdur Rahman (https://github.com/abdurrahmanse)"
 }
