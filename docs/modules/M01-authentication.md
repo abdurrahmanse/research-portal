@@ -50,8 +50,8 @@ and `DEPARTMENT_HEAD` into Department Coordinator.
 
 Only a person whose exact email address has an open invitation. A university
 email domain is not enough, because students may share it. Invitations last 30
-days and work once. The portal does not email invitations; the administrator
-shares the registration link.
+days and work once. Each invitation is emailed with the registration address. The link
+carries no secret: only the invited mailbox can finish registration.
 
 A Super Admin manages invitations and accounts at `/admin`. The command line
 does the same and creates the first Super Admin:

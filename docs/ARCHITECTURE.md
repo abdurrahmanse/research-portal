@@ -139,6 +139,11 @@ These add detail without changing the blueprints.
 6. When staff record a meeting decision, "who decided" and "who entered it" are
    stored separately.
 7. A running case stays on its template version.
+8. Nobody decides on research they currently supervise or co-supervise,
+   including administrators. The same applies to marking its thesis as passed.
+9. A rejected stage does not move by itself. Departmental staff who do not
+   supervise the research may reopen it with a reason, or discontinue the
+   project. **Confirm the university's rule.**
 
 ### Records
 

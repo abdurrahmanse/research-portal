@@ -39,28 +39,28 @@ milestones 1 and 2; Phases 2 to 6 match milestones 3 to 7.
 
 "Partial" means it works with demo data but does not yet meet the blueprints.
 
-| ID  | Working now                                                      | Still missing                                                                  |
-| --- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| M01 | Invitation, approval, two-step sign-in, recovery, sessions       | Live Brevo test                                                                |
-| M02 | Faculty list and creation                                        | Editing, profile photos, role changes for active accounts                      |
-| M03 | Departments and programs                                         | Editing, creating sessions in the UI                                           |
-| M04 | Account approval, suspension, invitations                        | Policies and settings                                                          |
-| M05 | Student creation and unified profile                             | Editing, a second enrollment from the UI                                       |
-| M06 | Assignment, reassignment history, grouped view                   | Workload limits                                                                |
-| M07 | Registration, teams, status, search                              | Editing title and abstract                                                     |
-| M08 | Versioned templates, transitions, revisions, timeline            | Template editor, waivers, quorum rules, conditional and withdrawn stage states |
-| M09 | Proposal revisions and outcomes                                  | Link from a decision to the exact document version                             |
-| M10 | Committees, members, project mandate                             | Ending a membership, meetings and minutes                                      |
-| M11 | Decisions with member snapshot, chair rule                       | Individual reviews and voting                                                  |
-| M12 | Scheduling, venue clash check, results                           | Attendance and scoring                                                         |
-| M13 | Progress reports                                                 | Milestones and overdue alerts                                                  |
-| M14 | Checked, versioned, private uploads                              | Malware scanning, retention, cleanup of orphaned files                         |
-| M15 | Thesis status, similarity, completion                            | Examiner assignment and correction rounds                                      |
-| M16 | Publication records and status                                   | DOI lookup, ordered author records                                             |
-| M17 | Letters, applications, certificates, QR verification, revocation | Editable templates, signature policy, approval before issue                    |
-| M18 | Permission-filtered search, archive view, legacy flags           | Spreadsheet import and the verification workflow                               |
-| M19 | Dashboard and reports                                            | Notifications, exports, report totals beyond 100 projects                      |
-| M20 | Append-only audit and viewer                                     | Filtering in the UI, audit reports                                             |
+| ID  | Working now                                                                                                   | Still missing                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| M01 | Invitation, approval, two-step sign-in, recovery, sessions, emailed invitations                               | Live Brevo test                                                                |
+| M02 | Faculty list and creation                                                                                     | Editing, profile photos, role changes for active accounts                      |
+| M03 | Departments and programs                                                                                      | Editing, creating sessions in the UI                                           |
+| M04 | Account approval, suspension, invitations                                                                     | Policies and settings                                                          |
+| M05 | Student creation and unified profile                                                                          | Editing, a second enrollment from the UI                                       |
+| M06 | Assignment, reassignment history, grouped view                                                                | Workload limits                                                                |
+| M07 | Registration, teams, status, search                                                                           | Editing title and abstract                                                     |
+| M08 | Versioned templates, transitions, revisions, timeline, reopening a rejected stage with authority and a reason | Template editor, waivers, quorum rules, conditional and withdrawn stage states |
+| M09 | Proposal revisions and outcomes                                                                               | Link from a decision to the exact document version                             |
+| M10 | Committees, members, project mandate                                                                          | Ending a membership, meetings and minutes                                      |
+| M11 | Decisions with member snapshot, chair rule, no one decides on research they supervise                         | Individual reviews and voting                                                  |
+| M12 | Scheduling, venue clash check, results                                                                        | Attendance and scoring                                                         |
+| M13 | Progress reports                                                                                              | Milestones and overdue alerts                                                  |
+| M14 | Checked, versioned, private uploads                                                                           | Malware scanning, retention, cleanup of orphaned files                         |
+| M15 | Thesis status, similarity, completion                                                                         | Examiner assignment and correction rounds                                      |
+| M16 | Publication records and status                                                                                | DOI lookup, ordered author records                                             |
+| M17 | Letters, applications, certificates, QR verification, revocation                                              | Editable templates, signature policy, approval before issue                    |
+| M18 | Permission-filtered search, archive view, legacy flags                                                        | Spreadsheet import and the verification workflow                               |
+| M19 | Dashboard and reports, totals counted across all visible research                                             | Notifications, exports, report totals beyond 100 projects                      |
+| M20 | Append-only audit and viewer                                                                                  | Filtering in the UI, audit reports                                             |
 
 ## Feature issue
 
