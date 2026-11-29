@@ -1,30 +1,20 @@
+"""What other modules may use."""
+
 import uuid
 from collections.abc import Sequence
 from datetime import datetime
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.presentations.models import Presentation
+from app.modules.presentations.repository import PresentationRepository
 
 
 async def upcoming(
-    db: AsyncSession,
-    project_ids: Select[uuid.UUID],
-    after: datetime,
-    limit: int,
+    db: AsyncSession, project_ids: Select[uuid.UUID], after: datetime, limit: int
 ) -> Sequence[Presentation]:
-    query = (
-        select(Presentation)
-        .where(
-            Presentation.project_id.in_(project_ids),
-            Presentation.status == "SCHEDULED",
-            Presentation.scheduled_at >= after,
-        )
-        .order_by(Presentation.scheduled_at)
-        .limit(limit)
-    )
-    return (await db.scalars(query)).all()
+    return await PresentationRepository(db).upcoming(project_ids, after, limit)
 
 
 __all__ = ["upcoming"]

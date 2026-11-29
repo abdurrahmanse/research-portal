@@ -333,6 +333,8 @@ __all__ = [
     "mark_completed",
     "present",
     "projects_of_student",
+    "record_change",
+    "record_page",
     "require_edit",
     "require_manage",
     "require_view",
@@ -345,4 +347,5 @@ __all__ = [
 ]
 
 
+from app.modules.research.activity import record_change, record_page  # noqa: E402
 from app.modules.research.records import Filters, present  # noqa: E402
