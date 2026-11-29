@@ -1,8 +1,19 @@
 {
-  "name": "web",
+  "name": "auth",
   "version": "0.1.0",
-  "type": "module",
   "private": true,
+  "description": "Authentication application for Research Portal.",
+  "author": "Abdur Rahman (https://github.com/abdurrahmanse)",
+  "homepage": "https://github.com/abdurrahmanse/research-portal/tree/main/apps/auth#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdurrahmanse/research-portal.git",
+    "directory": "apps/auth"
+  },
+  "bugs": {
+    "url": "https://github.com/abdurrahmanse/research-portal/issues"
+  },
+  "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",

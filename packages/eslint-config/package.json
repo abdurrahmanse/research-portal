@@ -1,8 +1,19 @@
 {
   "name": "@repo/eslint-config",
   "version": "0.0.0",
-  "type": "module",
   "private": true,
+  "description": "Shared ESLint configurations for Research Portal.",
+  "author": "Abdur Rahman (https://github.com/abdurrahmanse)",
+  "homepage": "https://github.com/abdurrahmanse/research-portal/tree/main/packages/eslint-config#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdurrahmanse/research-portal.git",
+    "directory": "packages/eslint-config"
+  },
+  "bugs": {
+    "url": "https://github.com/abdurrahmanse/research-portal/issues"
+  },
+  "type": "module",
   "exports": {
     "./base": "./base.js",
     "./next-js": "./next.js",

@@ -1,6 +1,16 @@
 {
   "name": "research-portal",
   "private": true,
+  "description": "Web platform for research, built as a TypeScript monorepo with Next.js, React and Turborepo.",
+  "author": "Abdur Rahman (https://github.com/abdurrahmanse)",
+  "homepage": "https://github.com/abdurrahmanse/research-portal#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdurrahmanse/research-portal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/abdurrahmanse/research-portal/issues"
+  },
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",

@@ -16,13 +16,11 @@ Research Portal is in **early development**. The monorepo, shared packages and t
 
 | Path                         | Package name              | Description                                       | Local URL               |
 | ---------------------------- | ------------------------- | ------------------------------------------------- | ----------------------- |
-| `apps/auth`                  | `web`                     | Authentication application (Next.js)              | <http://localhost:3000> |
-| `apps/admin`                 | `docs`                    | Administration application (Next.js)              | <http://localhost:3001> |
+| `apps/auth`                  | `auth`                    | Authentication application (Next.js)              | <http://localhost:3000> |
+| `apps/admin`                 | `admin`                   | Administration application (Next.js)              | <http://localhost:3001> |
 | `packages/ui`                | `@repo/ui`                | Shared React components: `Button`, `Card`, `Code` |                         |
 | `packages/eslint-config`     | `@repo/eslint-config`     | Shared ESLint configurations                      |                         |
 | `packages/typescript-config` | `@repo/typescript-config` | Shared TypeScript configurations                  |                         |
-
-> **Note:** The application package names come from the starter template and do not match their folder names. Use the package name with `--filter`.
 
 ## Tech Stack
 
@@ -60,8 +58,8 @@ pnpm dev
 To start one application:
 
 ```sh
-pnpm exec turbo dev --filter=web    # apps/auth
-pnpm exec turbo dev --filter=docs   # apps/admin
+pnpm exec turbo dev --filter=auth    # apps/auth
+pnpm exec turbo dev --filter=admin   # apps/admin
 ```
 
 ## Scripts
@@ -80,7 +78,7 @@ To run a production build of one application:
 
 ```sh
 pnpm build
-pnpm --filter web start    # use "docs" for apps/admin
+pnpm --filter auth start    # use "admin" for apps/admin
 ```
 
 Both `start` scripts use port 3000 by default. To run both at once, give one a different port with the `PORT` environment variable.
