@@ -1,159 +1,121 @@
-# Turborepo starter
+# Research Portal
 
-This Turborepo starter is maintained by the Turborepo core team.
+A web platform for research, built as a TypeScript monorepo with Next.js, React, Turborepo and pnpm.
 
-## Using this example
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=nodedotjs&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-11.25.0-F69220?logo=pnpm&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 
-Run the following command:
+## Project Status
 
-```sh
-npx create-turbo@latest
-```
+Research Portal is in **early development**. The monorepo, shared packages and two application shells are in place. Both applications still show the default starter page. Authentication, administration and research features are not implemented yet, and there is no backend service in the repository.
 
-## What's inside?
+## Applications and Packages
 
-This Turborepo includes the following packages/apps:
+| Path                         | Package name              | Description                                       | Local URL               |
+| ---------------------------- | ------------------------- | ------------------------------------------------- | ----------------------- |
+| `apps/auth`                  | `web`                     | Authentication application (Next.js)              | <http://localhost:3000> |
+| `apps/admin`                 | `docs`                    | Administration application (Next.js)              | <http://localhost:3001> |
+| `packages/ui`                | `@repo/ui`                | Shared React components: `Button`, `Card`, `Code` |                         |
+| `packages/eslint-config`     | `@repo/eslint-config`     | Shared ESLint configurations                      |                         |
+| `packages/typescript-config` | `@repo/typescript-config` | Shared TypeScript configurations                  |                         |
 
-### Apps and Packages
+> **Note:** The application package names come from the starter template and do not match their folder names. Use the package name with `--filter`.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Tech Stack
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+| Area             | Technology                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| Framework        | [Next.js 16](https://nextjs.org/) (App Router)                                        |
+| UI library       | [React 19](https://react.dev/)                                                        |
+| Language         | [TypeScript 7](https://www.typescriptlang.org/)                                       |
+| Monorepo tooling | [Turborepo](https://turborepo.dev/) and [pnpm workspaces](https://pnpm.io/workspaces) |
+| Code quality     | [ESLint](https://eslint.org/) and [Prettier](https://prettier.io/)                    |
 
-### Utilities
+## Getting Started
 
-This Turborepo has some additional tools already setup for you:
+### Prerequisites
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+- [Node.js](https://nodejs.org/) 24 or later
+- [pnpm](https://pnpm.io/installation) 11.25.0, the version set in `package.json`
 
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
-```
-
-Without global `turbo`, use your package manager:
+### Installation
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+git clone https://github.com/abdurrahmanse/research-portal.git
+cd research-portal
+pnpm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Development
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Start both applications:
 
 ```sh
-turbo build --filter=docs
+pnpm dev
 ```
 
-Without global `turbo`:
+To start one application:
 
 ```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+pnpm exec turbo dev --filter=web    # apps/auth
+pnpm exec turbo dev --filter=docs   # apps/admin
 ```
 
-### Develop
+## Scripts
 
-To develop all apps and packages, run the following command:
+Run these from the repository root.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+| Command            | Description                                        |
+| ------------------ | -------------------------------------------------- |
+| `pnpm dev`         | Start the development servers                      |
+| `pnpm build`       | Create production builds of the applications       |
+| `pnpm lint`        | Lint the applications and the UI package           |
+| `pnpm check-types` | Run TypeScript type checks                         |
+| `pnpm format`      | Format TypeScript and Markdown files with Prettier |
+
+To run a production build of one application:
 
 ```sh
-cd my-turborepo
-turbo dev
+pnpm build
+pnpm --filter web start    # use "docs" for apps/admin
 ```
 
-Without global `turbo`, use your package manager:
+Both `start` scripts use port 3000 by default. To run both at once, give one a different port with the `PORT` environment variable.
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+## Project Structure
+
+```text
+research-portal/
+├── apps/
+│   ├── admin/                # Administration application
+│   └── auth/                 # Authentication application
+├── packages/
+│   ├── eslint-config/        # Shared ESLint rules
+│   ├── typescript-config/    # Shared TypeScript settings
+│   └── ui/                   # Shared React components
+├── package.json              # Root scripts and tooling
+├── pnpm-workspace.yaml       # Workspace definition
+└── turbo.json                # Turborepo task pipeline
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Using Shared Components
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Applications that depend on `@repo/ui` import each component from its own path:
 
-```sh
-turbo dev --filter=web
+```tsx
+import { Button } from "@repo/ui/button";
 ```
 
-Without global `turbo`:
+## Contributing
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+1. Create a branch from `main`.
+2. Make your changes.
+3. Check them with `pnpm lint`, `pnpm check-types` and `pnpm build`.
+4. Open a pull request that explains what changed and why.
 
-### Remote Caching
+## Author
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Maintained by [Abdur Rahman](https://github.com/abdurrahmanse).
