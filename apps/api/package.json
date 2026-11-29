@@ -1,0 +1,15 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turborepo tasks for the FastAPI backend.",
+  "scripts": {
+    "dev": "uv run uvicorn app.main:app --reload --reload-dir app --port 8000 --no-proxy-headers",
+    "dev:worker": "uv run python -m app.worker",
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "check-types": "uv run mypy",
+    "test": "uv run pytest -q --cov=app --cov-report=term-missing:skip-covered",
+    "contract": "uv run python -m app.openapi_export ../../packages/api-client/openapi.json",
+    "audit:python": "uv run pip-audit --skip-editable"
+  }
+}

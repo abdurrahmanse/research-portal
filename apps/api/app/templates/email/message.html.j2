@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:32px 16px;background:#f5f7fb;color:#17243a;font-family:Arial,sans-serif">
+    <div style="max-width:440px;margin:0 auto;padding:32px;background:#ffffff;border-top:4px solid #142d4e;border-radius:12px">
+      <p style="margin:0 0 16px;color:#142d4e;font-size:20px;font-weight:bold">Research Portal</p>
+      <h1 style="font-size:18px">{{ subject }}</h1>
+      <p>{{ paragraphs[0] }}</p>
+      {% if code %}
+      <p style="text-align:center;font-family:monospace;font-size:32px;letter-spacing:8px">{{ code }}</p>
+      {% endif %}
+      {% for paragraph in paragraphs[1:] %}
+      <p style="font-size:13px;color:#55627a">{{ paragraph }}</p>
+      {% endfor %}
+    </div>
+  </body>
+</html>
