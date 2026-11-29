@@ -8,6 +8,9 @@ TRANSITIONS: dict[str, tuple[frozenset[str], str]] = {
     "approve": (frozenset({"SUBMITTED"}), "APPROVED"),
     "request_revision": (frozenset({"SUBMITTED"}), "REVISION_REQUIRED"),
     "reject": (frozenset({"SUBMITTED"}), "REJECTED"),
+    # Never automatic: needs departmental authority and a reason. Confirm the
+    # university's rule for rejected work.
+    "reopen": (frozenset({"REJECTED"}), "REVISION_REQUIRED"),
 }
 
 

@@ -55,7 +55,7 @@ async def test_uninvited_email_gets_the_same_answer_but_no_code(client, invite, 
     assert invited.status_code == student.status_code == 202
     assert invited.json() == student.json()
     assert await inbox.to("student@uni.edu") == []
-    assert len(await inbox.to(EMAIL)) == 1
+    assert len(await inbox.codes_to(EMAIL)) == 1
 
 
 async def test_uninvited_email_cannot_register(app, client):
@@ -346,7 +346,7 @@ async def test_one_address_receives_a_limited_number_of_codes(
         await clear_redis(app, "rp-test:code:*cooldown")
         await client.post(f"{API}/password/code", json={"email": EMAIL})
 
-    codes = [m for m in await inbox.to(EMAIL) if "code" in m.text.lower()]
+    codes = await inbox.codes_to(EMAIL)
     assert len(codes) == 5
 
 
@@ -354,11 +354,11 @@ async def test_the_server_enforces_the_resend_cooldown(app, client, invite, inbo
     await invite(EMAIL)
     for _ in range(3):
         await client.post(f"{API}/register/code", json={"email": EMAIL})
-    assert len(await inbox.to(EMAIL)) == 1
+    assert len(await inbox.codes_to(EMAIL)) == 1
 
     await clear_redis(app, "rp-test:code:*cooldown")
     await client.post(f"{API}/register/code", json={"email": EMAIL})
-    assert len(await inbox.to(EMAIL)) == 2
+    assert len(await inbox.codes_to(EMAIL)) == 2
 
 
 @pytest.mark.parametrize("origin", [None, "https://evil.example"])

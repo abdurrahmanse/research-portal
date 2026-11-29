@@ -234,6 +234,11 @@ class AccountService:
             email=email,
             proposed_role=role,
         )
+        # Queued in the same transaction. The link carries no secret: only this
+        # mailbox can complete registration, by receiving a code.
+        notifications.queue_invitation(
+            self.db, self._secret, email, self._app_url, item.expires_at
+        )
         await self.db.commit()
         await self.db.refresh(item)
         return _invitation(item)

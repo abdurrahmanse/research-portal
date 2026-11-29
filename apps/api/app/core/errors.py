@@ -4,6 +4,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger(__name__)
@@ -65,6 +66,13 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(HTTPException)
     async def handle_http(_: Request, error: HTTPException) -> JSONResponse:
         return error_response(error.status_code, "HTTP_ERROR", str(error.detail))
+
+    @app.exception_handler(IntegrityError)
+    async def handle_integrity(request: Request, error: IntegrityError) -> JSONResponse:
+        logger.warning("Integrity conflict on %s", request.url.path)
+        return error_response(
+            409, "CONFLICT", "The record changed at the same time. Please retry."
+        )
 
     @app.exception_handler(Exception)
     async def handle_unexpected(request: Request, error: Exception) -> JSONResponse:

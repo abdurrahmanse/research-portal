@@ -1,13 +1,23 @@
 import uuid
 from datetime import date
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Sequence,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infrastructure.database import Base
 from app.shared.db import Record, one_of
 
 PROJECT_STATUSES = ("ACTIVE", "ON_HOLD", "COMPLETED", "DISCONTINUED")
+
+
+PROJECT_NUMBER = Sequence("research_project_number", metadata=Base.metadata)
 
 
 class ResearchProject(Record, Base):

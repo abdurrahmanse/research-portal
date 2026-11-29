@@ -56,6 +56,8 @@ async def save_thesis(body: ThesisIn, user: CurrentUser, db: Database) -> Create
     if body.status == "PASSED" or passed:
         if not await research.manages_department(db, user, project.department_id):
             raise forbidden()
+        if await research.is_supervised_by(db, user, project.id):
+            raise forbidden()
         if passed:
             raise conflict("A passed thesis is final.")
     if item is None:

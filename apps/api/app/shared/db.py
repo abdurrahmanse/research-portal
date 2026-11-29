@@ -5,7 +5,8 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, Select, func, tuple_
+from sqlalchemy import DateTime, Select, func, select, tuple_
+from sqlalchemy import Sequence as DatabaseSequence
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -45,6 +46,11 @@ async def paginate(
         return rows, None
     last = rows[limit - 1]
     return rows[:limit], encode_cursor(last.created_at, last.id)
+
+
+async def next_number(db: AsyncSession, sequence: DatabaseSequence) -> int:
+    """A number no other request can receive. Gaps are possible and harmless."""
+    return int(await db.scalar(select(sequence.next_value())) or 0)
 
 
 def conflict(message: str) -> AppError:

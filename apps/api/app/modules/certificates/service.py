@@ -2,20 +2,19 @@ import secrets
 import uuid
 from datetime import date
 
-from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules import audit
 from app.modules.academic_structure import public as academic
 from app.modules.authentication.public import Permission, Principal
-from app.modules.certificates.models import IssuedDocument
+from app.modules.certificates.models import SERIAL_NUMBER, IssuedDocument
 from app.modules.faculty import public as faculty
 from app.modules.research import public as research
 from app.modules.students import public as students
 from app.modules.supervisors import public as supervisors
 from app.modules.workflow import public as workflow
-from app.shared.db import conflict, forbidden
+from app.shared.db import conflict, forbidden, next_number
 
 PREFIX = {
     "COMPLETION_CERTIFICATE": "CERT",
@@ -58,13 +57,13 @@ async def issue(
     teacher = await faculty.faculty_names(db, [lead[-1].faculty_id])
     programs = await academic.programs_by_id(db, [project.program_id])
     departments = await academic.department_names(db, [project.department_id])
-    number = await db.scalar(select(func.count()).select_from(IssuedDocument))
+    number = await next_number(db, SERIAL_NUMBER)
     item = IssuedDocument(
         id=uuid.uuid4(),
         project_id=project_id,
         student_id=student_id,
         kind=kind,
-        serial_no=f"{PREFIX[kind]}-{date.today().year}-{(number or 0) + 1:05d}",
+        serial_no=f"{PREFIX[kind]}-{date.today().year}-{number:05d}",
         verify_code=secrets.token_urlsafe(24),
         snapshot={
             "student": member.name,

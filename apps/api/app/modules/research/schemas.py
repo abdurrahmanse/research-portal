@@ -65,6 +65,10 @@ class ProjectDetail(ProjectRow):
     timeline: list[EventOut]
     can_edit: bool
     can_manage: bool
+    # Computed by the same policy that guards recording a decision.
+    can_decide: bool
+    decides_for_department: bool
+    decision_committees: list[uuid.UUID]
 
 
 class ProjectIn(Input):
@@ -78,6 +82,10 @@ class ProjectIn(Input):
 class SupervisorIn(Input):
     faculty_id: uuid.UUID
     role: Literal["SUPERVISOR", "CO_SUPERVISOR"]
+
+
+class ReopenIn(Input):
+    reason: str = Field(min_length=5, max_length=500)
 
 
 class StatusIn(Input):

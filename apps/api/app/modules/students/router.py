@@ -1,11 +1,11 @@
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import Field
-from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -54,25 +54,6 @@ class StudentIn(Input):
     session_id: uuid.UUID
 
 
-async def _scope(db: AsyncSession, user: Principal) -> ColumnElement[bool] | None:
-    """Which students this user may see. None means every student."""
-    if Permission.RESEARCH_VIEW_ALL in user.permissions:
-        return None
-    visible = await research.visible_enrollment_ids(db, user)
-    rules: list[Any] = [
-        Student.id.in_(select(Enrollment.student_id).where(Enrollment.id.in_(visible)))
-    ]
-    profile = await faculty.profile_for_user(db, user.id)
-    if profile and Permission.RESEARCH_VIEW_DEPARTMENT in user.permissions:
-        programs = academic.program_ids_of_department(profile.department_id)
-        rules.append(
-            Student.id.in_(
-                select(Enrollment.student_id).where(Enrollment.program_id.in_(programs))
-            )
-        )
-    return or_(*rules)
-
-
 async def _out(db: AsyncSession, students: Sequence[Student]) -> list[StudentOut]:
     rows = (
         await db.scalars(
@@ -118,9 +99,9 @@ async def list_students(
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> Page[StudentOut]:
     query = select(Student)
-    scope = await _scope(db, user)
-    if scope is not None:
-        query = query.where(scope)
+    visible = await research.visible_student_ids(db, user)
+    if visible is not None:
+        query = query.where(Student.id.in_(visible))
     if q:
         by_number = select(Enrollment.student_id).where(
             Enrollment.student_no.istartswith(q, autoescape=True)
@@ -143,9 +124,9 @@ async def get_student(
     student_id: uuid.UUID, user: CurrentUser, db: Database
 ) -> StudentOut:
     query = select(Student).where(Student.id == student_id)
-    scope = await _scope(db, user)
-    if scope is not None:
-        query = query.where(scope)
+    visible = await research.visible_student_ids(db, user)
+    if visible is not None:
+        query = query.where(Student.id.in_(visible))
     student = await db.scalar(query)
     if student is None:
         await get_or_404(db, Student, uuid.UUID(int=0))

@@ -46,7 +46,8 @@ flake8-bugbear.extend-immutable-calls = ["fastapi.Depends"]
 "app/seed.py" = ["E501"]
 # Data migrations build SQL from constants in the file, never from input.
 "migrations/**" = ["S608", "E501"]
-"tests/**" = ["S"]
+# F811: pytest fixtures are requested by naming an imported function.
+"tests/**" = ["S", "F811"]
 
 [tool.mypy]
 strict = true

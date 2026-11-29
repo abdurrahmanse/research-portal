@@ -108,6 +108,27 @@ async def submitted(db: AsyncSession, project_ids: Select[uuid.UUID]) -> list[St
     return [s for s in await stages(db, list(ids)) if s.status == "SUBMITTED"]
 
 
+async def current_stage_counts(
+    db: AsyncSession, project_ids: Select[uuid.UUID]
+) -> dict[str, int]:
+    """How many projects are at each stage: the first one not yet approved."""
+    ids = list(
+        await db.scalars(
+            select(StageInstance.project_id)
+            .where(StageInstance.project_id.in_(project_ids))
+            .distinct()
+        )
+    )
+    current: dict[uuid.UUID, str] = {}
+    for stage in await stages(db, ids):
+        if stage.status != "APPROVED":
+            current.setdefault(stage.project_id, stage.name)
+    totals: dict[str, int] = {}
+    for name in sorted(current.values()):
+        totals[name] = totals.get(name, 0) + 1
+    return totals
+
+
 async def apply(
     db: AsyncSession, stage_id: uuid.UUID, action: str, actor: str
 ) -> tuple[Stage, bool]:
@@ -161,6 +182,7 @@ __all__ = [
     "Stage",
     "active_template",
     "apply",
+    "current_stage_counts",
     "record_event",
     "stages",
     "start",

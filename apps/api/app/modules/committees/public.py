@@ -24,28 +24,25 @@ def mandated_project_ids(faculty_id: uuid.UUID) -> Select[uuid.UUID]:
     )
 
 
-async def is_chair_for(
-    db: AsyncSession,
-    committee_id: uuid.UUID,
-    faculty_id: uuid.UUID,
-    project_id: uuid.UUID,
-) -> bool:
-    return bool(
-        await db.scalar(
-            select(CommitteeMember.id)
-            .join(
-                ProjectCommittee,
-                ProjectCommittee.committee_id == CommitteeMember.committee_id,
-            )
-            .where(
-                CommitteeMember.committee_id == committee_id,
-                CommitteeMember.faculty_id == faculty_id,
-                CommitteeMember.role == "CHAIR",
-                CommitteeMember.ended_on.is_(None),
-                ProjectCommittee.project_id == project_id,
-            )
+async def chaired_for(
+    db: AsyncSession, faculty_id: uuid.UUID, project_id: uuid.UUID
+) -> list[uuid.UUID]:
+    """Committees this teacher chairs that have a mandate over the project."""
+    rows = await db.scalars(
+        select(CommitteeMember.committee_id)
+        .join(
+            ProjectCommittee,
+            ProjectCommittee.committee_id == CommitteeMember.committee_id,
         )
+        .where(
+            CommitteeMember.faculty_id == faculty_id,
+            CommitteeMember.role == "CHAIR",
+            CommitteeMember.ended_on.is_(None),
+            ProjectCommittee.project_id == project_id,
+        )
+        .order_by(CommitteeMember.committee_id)
     )
+    return list(rows)
 
 
 async def roster(db: AsyncSession, committee_id: uuid.UUID) -> list[dict[str, str]]:
@@ -96,8 +93,8 @@ async def assign_to_project(
 
 __all__ = [
     "assign_to_project",
+    "chaired_for",
     "committee_names",
-    "is_chair_for",
     "mandated_project_ids",
     "of_project",
     "require_committee",

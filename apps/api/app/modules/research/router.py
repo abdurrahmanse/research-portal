@@ -13,6 +13,7 @@ from app.modules.research.schemas import (
     ProjectDetail,
     ProjectIn,
     ProjectRow,
+    ReopenIn,
     StatusIn,
     SupervisorIn,
 )
@@ -108,3 +109,14 @@ async def submit_stage(
     project_id: uuid.UUID, stage_id: uuid.UUID, user: CurrentUser, db: Database
 ) -> None:
     await service.submit_stage(db, user, project_id, stage_id)
+
+
+@router.post("/{project_id}/stages/{stage_id}/reopening", status_code=204)
+async def reopen_stage(
+    project_id: uuid.UUID,
+    stage_id: uuid.UUID,
+    body: ReopenIn,
+    user: CurrentUser,
+    db: Database,
+) -> None:
+    await service.reopen_stage(db, user, project_id, stage_id, body.reason)

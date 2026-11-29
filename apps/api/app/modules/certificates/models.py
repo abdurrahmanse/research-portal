@@ -2,7 +2,14 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, text
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    Sequence,
+    String,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,6 +22,9 @@ KINDS = (
     "SUPERVISOR_APPLICATION",
     "EXTENSION_APPLICATION",
 )
+
+
+SERIAL_NUMBER = Sequence("issued_document_number", metadata=Base.metadata)
 
 
 class IssuedDocument(Record, Base):

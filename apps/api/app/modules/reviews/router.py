@@ -6,15 +6,13 @@ from fastapi import APIRouter, Depends
 from pydantic import Field
 from sqlalchemy.orm.exc import StaleDataError
 
+from app.core.errors import AppError
 from app.modules import audit
 from app.modules.authentication.dependencies import CurrentUser, Database
-from app.modules.authentication.public import Permission
 from app.modules.committees import public as committees
-from app.modules.faculty import public as faculty
 from app.modules.proposals import public as proposals
 from app.modules.research import public as research
 from app.modules.reviews.models import Decision
-from app.modules.supervisors import public as supervisors
 from app.modules.workflow import public as workflow
 from app.shared.db import conflict, forbidden
 from app.shared.records import ProjectRecordOut
@@ -106,21 +104,14 @@ async def pending(user: CurrentUser, db: Database) -> list[PendingOut]:
 @router.post("", status_code=201)
 async def record_decision(body: DecisionIn, user: CurrentUser, db: Database) -> Created:
     project = await research.require_view(db, user, body.project_id)
-    allowed = (
-        Permission.DECISIONS_RECORD in user.permissions
-        and await research.manages_department(db, user, project.department_id)
-    )
-    if not allowed and body.committee_id:
-        profile = await faculty.profile_for_user(db, user.id)
-        # A committee chair may decide, but never on a project they supervise.
-        allowed = bool(
-            profile
-            and await committees.is_chair_for(
-                db, body.committee_id, profile.id, project.id
-            )
-            and not await supervisors.is_active_supervisor(db, project.id, profile.id)
+    authority = await research.decision_authority(db, user, project)
+    if authority.conflicted:
+        raise AppError(
+            403,
+            "CONFLICT_OF_INTEREST",
+            "You supervise this research, so you cannot decide on it.",
         )
-    if not allowed:
+    if not authority.departmental and body.committee_id not in authority.committees:
         raise forbidden()
     stages = await workflow.stages(db, [project.id])
     if not any(s.id == body.stage_id for s in stages):

@@ -3,7 +3,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules import audit
@@ -12,7 +12,11 @@ from app.modules.authentication.public import Principal
 from app.modules.documents import public as documents
 from app.modules.faculty import public as faculty
 from app.modules.research import public as access
-from app.modules.research.models import ProjectStudent, ResearchProject
+from app.modules.research.models import (
+    PROJECT_NUMBER,
+    ProjectStudent,
+    ResearchProject,
+)
 from app.modules.research.schemas import (
     EventOut,
     ProjectDetail,
@@ -25,7 +29,7 @@ from app.modules.research.schemas import (
 from app.modules.students import public as students
 from app.modules.supervisors import public as supervisors
 from app.modules.workflow import public as workflow
-from app.shared.db import conflict, forbidden
+from app.shared.db import conflict, forbidden, next_number
 
 
 async def rows(
@@ -100,6 +104,7 @@ async def detail(
     row = (await rows(db, [project]))[0]
     assignments = await supervisors.history(db, [project.id])
     names = await faculty.faculty_names(db, [a.faculty_id for a in assignments])
+    authority = await access.decision_authority(db, user, project)
     return ProjectDetail(
         **row.model_dump(),
         abstract=project.abstract,
@@ -123,6 +128,11 @@ async def detail(
         ],
         can_edit=await access.can_edit(db, user, project),
         can_manage=await access.manages_department(db, user, project.department_id),
+        can_decide=authority.can_decide,
+        decides_for_department=authority.departmental and not authority.conflicted,
+        decision_committees=(
+            [] if authority.conflicted else list(authority.committees)
+        ),
     )
 
 
@@ -137,10 +147,10 @@ async def create(db: AsyncSession, user: Principal, body: ProjectIn) -> uuid.UUI
         raise conflict("Every student must be enrolled in the selected program.")
     await faculty.require_faculty(db, body.supervisor_id)
     template = await workflow.active_template(db, program.level)
-    number = await db.scalar(select(func.count()).select_from(ResearchProject))
+    number = await next_number(db, PROJECT_NUMBER)
     project = ResearchProject(
         id=uuid.uuid4(),
-        code=f"RP-{date.today().year}-{(number or 0) + 1:04d}",
+        code=f"RP-{date.today().year}-{number:04d}",
         title=body.title,
         abstract=body.abstract,
         department_id=program.department_id,
@@ -202,6 +212,39 @@ async def assign_supervisor(
         target_type="project",
         target_id=str(project_id),
         details={"faculty_id": str(faculty_id), "role": role},
+    )
+    await db.commit()
+
+
+async def reopen_stage(
+    db: AsyncSession,
+    user: Principal,
+    project_id: uuid.UUID,
+    stage_id: uuid.UUID,
+    reason: str,
+) -> None:
+    project = await access.require_manage(db, user, project_id)
+    if await access.is_supervised_by(db, user, project_id):
+        raise forbidden()
+    if project.status != "ACTIVE":
+        raise conflict("Only an active project can be reopened at a stage.")
+    if not any(s.id == stage_id for s in await workflow.stages(db, [project_id])):
+        raise conflict("That stage does not belong to this project.")
+    stage, _ = await workflow.apply(db, stage_id, "reopen", user.name)
+    workflow.record_event(
+        db,
+        project_id,
+        "stage.reopened",
+        f"{stage.name} reopened after rejection: {reason}",
+        user.name,
+    )
+    audit.record(
+        db,
+        "stage.reopened",
+        actor_id=user.id,
+        target_type="project",
+        target_id=str(project_id),
+        details={"stage": stage.name, "reason": reason},
     )
     await db.commit()
 

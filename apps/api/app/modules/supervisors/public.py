@@ -40,6 +40,13 @@ async def is_active_supervisor(
     )
 
 
+async def supervises(
+    db: AsyncSession, project_id: uuid.UUID, faculty_id: uuid.UUID
+) -> bool:
+    """Currently supervisor or co-supervisor."""
+    return await is_active_supervisor(db, project_id, faculty_id)
+
+
 async def workload(db: AsyncSession) -> dict[uuid.UUID, int]:
     rows = await db.execute(
         select(SupervisionAssignment.faculty_id, func.count())

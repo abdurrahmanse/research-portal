@@ -2,12 +2,12 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter
-from sqlalchemy import func, select
 
 from app.modules.authentication.dependencies import CurrentUser, Database
 from app.modules.presentations import public as presentations
 from app.modules.publications import public as publications
 from app.modules.research import public as research
+from app.modules.students import public as students
 from app.modules.workflow import public as workflow
 from app.shared.schemas import Output
 
@@ -42,6 +42,10 @@ class Dashboard(Output):
     publications_published: int
     by_status: dict[str, int]
     by_year: dict[str, int]
+    by_department: dict[str, int]
+    by_program: dict[str, int]
+    # Active research only.
+    by_stage: dict[str, int]
     pending: list[Pending]
     upcoming: list[Upcoming]
     activity: list[Activity]
@@ -51,9 +55,12 @@ class Dashboard(Output):
 async def dashboard(user: CurrentUser, db: Database) -> Dashboard:
     scope = await research.visible_ids(db, user)
     stats = await research.statistics(db, user)
-    enrollments = (await research.visible_enrollment_ids(db, user)).subquery()
-    students = await db.scalar(
-        select(func.count(func.distinct(enrollments.c.enrollment_id)))
+    students_total = await students.count_students(
+        db, await research.visible_enrollment_ids(db, user)
+    )
+    departments, programs = await research.counts_by_department_and_program(db, user)
+    by_stage = await workflow.current_stage_counts(
+        db, await research.active_ids(db, user)
     )
     waiting = await workflow.submitted(db, scope)
     upcoming = await presentations.upcoming(db, scope, datetime.now(UTC), 6)
@@ -64,10 +71,13 @@ async def dashboard(user: CurrentUser, db: Database) -> Dashboard:
     names = await research.briefs(db, mentioned)
     return Dashboard(
         projects_total=sum(stats["status"].values()),
-        students_total=students or 0,
+        students_total=students_total,
         publications_published=await publications.published_count(db, scope),
         by_status=stats["status"],
         by_year=stats["year"],
+        by_department=departments,
+        by_program=programs,
+        by_stage=by_stage,
         pending=[
             Pending(
                 project_id=s.project_id,

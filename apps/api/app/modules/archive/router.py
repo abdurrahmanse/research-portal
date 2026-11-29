@@ -36,18 +36,12 @@ async def search(
     q: Annotated[str, Query(min_length=2, max_length=80)],
 ) -> Results:
     """Permission-filtered, including the previews."""
-    visible = await research.visible_enrollment_ids(db, user)
-    matches = students.matching_enrollment_ids(q)
-    ids = (
-        await db.scalars(
-            matches.where(matches.selected_columns[0].in_(visible)).limit(20)
-        )
-    ).all()
-    found = await students.enrolled(db, ids)
+    within = await research.visible_student_ids(db, user)
+    found = await students.search(db, q, within, 20)
     return Results(
         students=[
             StudentHit(student_id=e.student_id, name=e.name, student_no=e.student_no)
-            for e in sorted(found.values(), key=lambda e: e.student_no)
+            for e in found
         ],
         projects=[
             ProjectHit.model_validate(p, from_attributes=True)

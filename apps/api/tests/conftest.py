@@ -53,6 +53,9 @@ class Inbox:
         await self.deliver()
         return [m for m in self.messages if m.to == email]
 
+    async def codes_to(self, email: str) -> list[EmailMessage]:
+        return [m for m in await self.to(email) if re.search(r"\n\d{6}\n", m.text)]
+
     async def code(self, email: str) -> str:
         for message in reversed(await self.to(email)):
             if match := re.search(r"\b\d{6}\b", message.text):

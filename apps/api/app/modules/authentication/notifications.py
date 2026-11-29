@@ -1,6 +1,8 @@
 """Account emails. M19 will take over general notifications. No email contains
 confidential records."""
 
+from datetime import UTC, datetime
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure import outbox
@@ -28,6 +30,24 @@ def queue_code(
     message = render_email(email, subject, [intro, expiry, _IGNORE], code=code)
     # An expired code is useless, so stop trying to deliver it.
     outbox.enqueue(db, secret, message, ttl=policies.CODE_TTL)
+
+
+def queue_invitation(
+    db: AsyncSession,
+    secret: str,
+    email: str,
+    app_url: str,
+    expires_at: datetime,
+) -> None:
+    lines = [
+        "A teacher account has been approved for this email address. Register here:",
+        f"{app_url}/auth/register",
+        f"The invitation expires on {expires_at:%d %B %Y}. An administrator "
+        "reviews each registration before the account can be used.",
+        "If you were not expecting this, you can ignore this email.",
+    ]
+    message = render_email(email, "You are invited to Research Portal", lines)
+    outbox.enqueue(db, secret, message, ttl=expires_at - datetime.now(UTC))
 
 
 def queue_decision(
