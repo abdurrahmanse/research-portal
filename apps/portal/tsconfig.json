@@ -9,7 +9,7 @@
     "strictNullChecks": true,
     "paths": {
       "@/*": [
-        "./src/*"
+        "./*"
       ]
     },
     "lib": [

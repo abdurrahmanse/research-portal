@@ -21,6 +21,7 @@ that nothing had been installed or tested. For the current state, use this page.
 | ---------------------------------------------- | ------------------------------------------------------------ |
 | [0001](adr/0001-backend-location.md)           | The backend lives in `apps/api`, not a root `api/`           |
 | [0002](adr/0002-redis-for-codes-and-limits.md) | Redis holds one-time codes, login challenges and rate limits |
+| [0004](adr/0004-no-src-directory.md)           | Apps and packages do not use `src` directories               |
 | [0003](adr/0003-english-only.md)               | The project is English only                                  |
 
 ## System
@@ -92,7 +93,7 @@ Status values: **Aligned**, **Partial**, **Later** (arrives with a module).
 | Blueprint item                                                                                            | Current repository                                                                                                 | Status  |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------- |
 | Apps `auth`, `portal`, `admin`                                                                            | In place; the optional `docs` app is not planned yet                                                               | Aligned |
-| `src/app` and `src/modules`, public entry points                                                          | In place; deep imports are reported by lint                                                                        | Aligned |
+| `app/` and `modules/` with public entry points (ADR 0004)                                                 | In place; deep imports are reported by lint                                                                        | Aligned |
 | `ui`, `design-tokens`, `api-client`, `auth`, `validation`, `types`, `utils`, `test-utils`, shared configs | In place                                                                                                           | Aligned |
 | Generated API client with drift check                                                                     | `openapi-typescript`, `openapi-fetch`, `pnpm contract:check`                                                       | Aligned |
 | shadcn/ui and Radix                                                                                       | Components follow the shadcn pattern and were written by hand, not by its CLI; Radix is used for dialogs and slots | Partial |

@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./*": "./src/*.tsx"
+    "./*": "./components/*.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

@@ -6,9 +6,9 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./server": "./src/server.ts",
-    "./sign-out-button": "./src/sign-out-button.tsx",
-    "./account-link": "./src/account-link.tsx"
+    "./server": "./server.ts",
+    "./sign-out-button": "./sign-out-button.tsx",
+    "./account-link": "./account-link.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

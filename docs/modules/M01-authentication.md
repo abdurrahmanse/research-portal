@@ -122,6 +122,25 @@ Administration (`/api/v1/admin`, permission required):
 | Privacy                     | Code requests answer the same for every email; messages are sent after the response |
 | Audit                       | Invitations, registration, sign-in success and failure, sign-out, reset, disable    |
 
+## Account settings and security
+
+At `/auth/account` a signed-in user can change their name and password (the
+current password is required; other devices are signed out), see and end their
+sessions, forget trusted devices and sign out everywhere. A Super Admin can
+change the roles of an active account; ended roles stay in the history. Email
+alerts follow a sign-in from a new browser, a password change, suspension,
+reactivation and a role change. `/admin/email` shows delivery status without
+message contents.
+
+Every app sends a content security policy and related headers. The web policy
+still allows inline scripts, which a per-request nonce would remove.
+
+To test real email after the Brevo setup:
+
+```sh
+pnpm teacher test-email you@university.edu
+```
+
 ## Backend use by later modules
 
 ```python
@@ -165,8 +184,6 @@ accepts only `brevo`. Check your Brevo plan's sending limit before a real rollou
   by guessing wrong repeatedly. Password reset clears the lock.
 - Queuing a code does slightly more work than ignoring an unknown email, so
   response timing is not perfectly equal.
-- There is no screen to change a password while signed in, to list sessions, or
-  to change the roles of an active account (M02).
 - There are no backup codes: sign-in depends on access to the mailbox.
 - Behind the Next.js proxy all clients share one address for per-address limits.
   See the [production gateway](../ARCHITECTURE.md#production-gateway).

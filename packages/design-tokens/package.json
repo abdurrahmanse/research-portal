@@ -6,6 +6,6 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./theme.css": "./src/theme.css"
+    "./theme.css": "./theme.css"
   }
 }
