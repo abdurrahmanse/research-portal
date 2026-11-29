@@ -25,7 +25,21 @@ export function AdminShell({
           href: "/admin/invitations",
           current: path === "/invitations",
         },
-        { label: "Academic structure" },
+        {
+          label: "Academic structure",
+          href: "/admin/academic",
+          current: path === "/academic",
+        },
+        {
+          label: "Faculty",
+          href: "/admin/faculty",
+          current: path === "/faculty",
+        },
+        {
+          label: "Audit log",
+          href: "/admin/audit",
+          current: path === "/audit",
+        },
         { label: "Policies & settings" },
         { label: "Back to workspace", href: "/" },
       ]}
