@@ -17,7 +17,8 @@
     "audit:deps": "pnpm audit --audit-level high && pnpm --filter api run audit:python",
     "verify": "pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build",
     "test:e2e": "node e2e/run.ts",
-    "db:seed": "uv run --directory apps/api python -m app.seed"
+    "db:seed": "uv run --directory apps/api python -m app.seed",
+    "dev:clean": "node scripts/clean-next.mjs && pnpm dev"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

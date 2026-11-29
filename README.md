@@ -68,6 +68,12 @@ research records, but never non-demo sign-in accounts or the audit log.
 With the `console` email driver, sign-in codes appear in the worker output and in
 `var/dev-mail.log`. Uploaded and demo files are stored in `var/storage`.
 
+### A page shows 404 or "Module not found"
+
+A development server that stayed running while packages or pages were added can
+keep a stale route list. Stop it and run `pnpm dev:clean`, which removes the
+Next.js caches and starts again.
+
 ### The first administrator
 
 ```sh
