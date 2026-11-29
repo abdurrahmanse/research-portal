@@ -5,7 +5,6 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .env*
-!.env.example
 .turbo/
 .coverage
 coverage.xml

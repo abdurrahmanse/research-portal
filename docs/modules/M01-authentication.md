@@ -143,7 +143,7 @@ Add new permissions to `Permission` and the role table in
 1. Create a Brevo account and verify a sender address. Authenticate your domain
    for reliable delivery.
 2. Create an API key (SMTP & API, then API Keys).
-3. In `apps/api/.env.local` set:
+3. In the root `.env` set:
 
    ```env
    EMAIL_DRIVER=brevo

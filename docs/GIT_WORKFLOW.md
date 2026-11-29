@@ -54,7 +54,7 @@ development does not use Docker.
 
 ## Rules
 
-- Never commit `.env.local`, keys, uploaded files or real student data.
+- Never commit `.env`, keys, uploaded files or real student data.
 - Never run destructive tests against real data.
 - Never edit a merged migration. Add a new one.
 - Back up existing data before migrating a database that holds it.

@@ -45,7 +45,7 @@ PostgreSQL and Redis servers. Docker is not needed.
 pnpm install
 uv sync --directory apps/api
 createdb research_portal
-pnpm setup:env          # creates apps/api/.env.local with a new secret
+pnpm setup:env          # creates the root .env with a new secret
 pnpm db:migrate
 pnpm dev                # three web apps, the API and the email worker
 ```
@@ -71,7 +71,13 @@ of `pnpm dev`. To send real email, follow the
 [Brevo setup](docs/modules/M01-authentication.md#brevo-setup).
 
 If your PostgreSQL needs a user or password, edit `DATABASE_URL` in
-`apps/api/.env.local`. API docs: <http://localhost:3001/api/docs>.
+the root `.env`. API docs: <http://localhost:3001/api/docs>.
+
+### Environment
+
+All configuration lives in one file, `.env`, at the repository root. Git ignores
+it; [`.env.example`](.env.example) documents every setting. The web apps receive
+only the application addresses from it.
 
 ## Checks
 

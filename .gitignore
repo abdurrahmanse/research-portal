@@ -40,3 +40,7 @@ yarn-error.log*
 e2e/.mail.jsonl
 test-results/
 playwright-report/
+
+# Any other env file is private too; the example is the only one committed.
+.env.*
+!.env.example

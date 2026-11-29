@@ -1,4 +1,5 @@
 import process from "node:process";
+import "../../scripts/web-env.mjs";
 import { securityHeaders } from "./security-headers.js";
 
 const authAppUrl = process.env.AUTH_APP_URL ?? "http://localhost:3000";
