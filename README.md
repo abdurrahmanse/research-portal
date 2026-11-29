@@ -1,119 +1,75 @@
 # Research Portal
 
-A web platform for research, built as a TypeScript monorepo with Next.js, React, Turborepo and pnpm.
+**A platform for publishing and discovering research.**
 
-![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=nodedotjs&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-11.25.0-F69220?logo=pnpm&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+Research Portal is being built as one place where researchers can share their work and others can find and read it. It is intended for researchers, faculty members, students, reviewers and administrators.
 
-## Project Status
+> **Status:** Research Portal is in early development. The features described below are planned and are not available yet.
 
-Research Portal is in **early development**. The monorepo, shared packages and two application shells are in place. Both applications still show the default starter page. Authentication, administration and research features are not implemented yet, and there is no backend service in the repository.
+## Goals
 
-## Applications and Packages
+- **Share research:** give researchers and students a place to publish their work.
+- **Make research easy to find:** help readers search, discover and read research papers.
+- **Support review:** organize how submitted work is evaluated.
+- **Encourage collaboration:** help research teams work together on projects.
 
-| Path                         | Package name              | Description                                       | Local URL               |
-| ---------------------------- | ------------------------- | ------------------------------------------------- | ----------------------- |
-| `apps/auth`                  | `auth`                    | Authentication application (Next.js)              | <http://localhost:3000> |
-| `apps/admin`                 | `admin`                   | Administration application (Next.js)              | <http://localhost:3001> |
-| `packages/ui`                | `@repo/ui`                | Shared React components: `Button`, `Card`, `Code` |                         |
-| `packages/eslint-config`     | `@repo/eslint-config`     | Shared ESLint configurations                      |                         |
-| `packages/typescript-config` | `@repo/typescript-config` | Shared TypeScript configurations                  |                         |
+## Who It Is For
 
-## Tech Stack
+| User                  | What they will be able to do                                      |
+| --------------------- | ----------------------------------------------------------------- |
+| Researchers & faculty | Share research, manage projects and maintain a researcher profile |
+| Students              | Find and read research, join projects and submit their own work   |
+| Reviewers             | Evaluate assigned submissions and give feedback                   |
+| Administrators        | Manage users, roles and content                                   |
 
-| Area             | Technology                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| Framework        | [Next.js 16](https://nextjs.org/) (App Router)                                        |
-| UI library       | [React 19](https://react.dev/)                                                        |
-| Language         | [TypeScript 7](https://www.typescriptlang.org/)                                       |
-| Monorepo tooling | [Turborepo](https://turborepo.dev/) and [pnpm workspaces](https://pnpm.io/workspaces) |
-| Code quality     | [ESLint](https://eslint.org/) and [Prettier](https://prettier.io/)                    |
+## Planned Features
 
-## Getting Started
+### Research Library
 
-### Prerequisites
+- Upload and organize research papers
+- Search for papers
+- Read published research
 
-- [Node.js](https://nodejs.org/) 24 or later
-- [pnpm](https://pnpm.io/installation) 11.25.0, the version set in `package.json`
+### Submission and Review
 
-### Installation
+- Submit research work
+- Assign reviewers to submissions
+- Give feedback and record decisions
+
+### Projects and Teamwork
+
+- Create project pages
+- Add project members
+- Track progress
+- Share project files
+
+### Profiles and Administration
+
+- Sign in to an account
+- Maintain a researcher profile
+- Manage users and their roles
+
+## How Publishing Will Work
+
+1. **Submit:** an author uploads their research.
+2. **Assign:** one or more reviewers are assigned to the submission.
+3. **Review:** reviewers evaluate the work and give feedback.
+4. **Decide:** a decision on the submission is recorded.
+5. **Publish:** accepted research is added to the library, where others can find and read it.
+
+## Run Locally
+
+You need Node.js 24 or later and pnpm.
 
 ```sh
 git clone https://github.com/abdurrahmanse/research-portal.git
 cd research-portal
 pnpm install
-```
-
-### Development
-
-Start both applications:
-
-```sh
 pnpm dev
 ```
 
-To start one application:
-
-```sh
-pnpm exec turbo dev --filter=auth    # apps/auth
-pnpm exec turbo dev --filter=admin   # apps/admin
-```
-
-## Scripts
-
-Run these from the repository root.
-
-| Command            | Description                                        |
-| ------------------ | -------------------------------------------------- |
-| `pnpm dev`         | Start the development servers                      |
-| `pnpm build`       | Create production builds of the applications       |
-| `pnpm lint`        | Lint the applications and the UI package           |
-| `pnpm check-types` | Run TypeScript type checks                         |
-| `pnpm format`      | Format TypeScript and Markdown files with Prettier |
-
-To run a production build of one application:
-
-```sh
-pnpm build
-pnpm --filter auth start    # use "admin" for apps/admin
-```
-
-Both `start` scripts use port 3000 by default. To run both at once, give one a different port with the `PORT` environment variable.
-
-## Project Structure
-
-```text
-research-portal/
-├── apps/
-│   ├── admin/                # Administration application
-│   └── auth/                 # Authentication application
-├── packages/
-│   ├── eslint-config/        # Shared ESLint rules
-│   ├── typescript-config/    # Shared TypeScript settings
-│   └── ui/                   # Shared React components
-├── package.json              # Root scripts and tooling
-├── pnpm-workspace.yaml       # Workspace definition
-└── turbo.json                # Turborepo task pipeline
-```
-
-## Using Shared Components
-
-Applications that depend on `@repo/ui` import each component from its own path:
-
-```tsx
-import { Button } from "@repo/ui/button";
-```
-
-## Contributing
-
-1. Create a branch from `main`.
-2. Make your changes.
-3. Check them with `pnpm lint`, `pnpm check-types` and `pnpm build`.
-4. Open a pull request that explains what changed and why.
+The authentication app runs at <http://localhost:3000> and the admin app at <http://localhost:3001>. Both currently show starter pages.
 
 ## Author
 
-Maintained by [Abdur Rahman](https://github.com/abdurrahmanse).
+Created and maintained by [Abdur Rahman](https://github.com/abdurrahmanse).
