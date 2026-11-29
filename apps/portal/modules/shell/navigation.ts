@@ -27,7 +27,7 @@ export function navigationFor(user: User, path: string): NavItem[] {
   }));
   // Hiding the link is a convenience: the API enforces the permission.
   if (ADMIN_PERMISSIONS.some((p) => user.permissions.includes(p))) {
-    items.push({ label: "Administration", href: "/admin" });
+    items.push({ label: "Administration", href: "/admin", external: true });
   }
   return items;
 }

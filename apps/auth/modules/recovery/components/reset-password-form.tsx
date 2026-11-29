@@ -3,9 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { errorMessage } from "@/lib/error-message";
 import { useForm } from "react-hook-form";
-import { api, unwrap } from "@repo/api-client";
+import { api, unwrap, errorMessage } from "@repo/api-client";
 import { Alert } from "@repo/ui/alert";
 import { Button } from "@repo/ui/button";
 import { PasswordField } from "@repo/ui/password-field";

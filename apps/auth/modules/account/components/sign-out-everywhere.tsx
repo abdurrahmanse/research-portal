@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { api, unwrap } from "@repo/api-client";
+import { api, unwrap, errorMessage } from "@repo/api-client";
 import { Button } from "@repo/ui/button";
 import { Dialog } from "@repo/ui/dialog";
-import { errorMessage } from "@/lib/error-message";
 
 export function SignOutEverywhere() {
   const [open, setOpen] = useState(false);

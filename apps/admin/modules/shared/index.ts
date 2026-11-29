@@ -1,1 +1,1 @@
-export { Action } from "./components/action";
+export { Action } from "@repo/web-kit/action";

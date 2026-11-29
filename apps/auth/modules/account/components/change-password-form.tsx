@@ -4,13 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { api, unwrap } from "@repo/api-client";
+import { api, unwrap, errorMessage } from "@repo/api-client";
 import { Alert } from "@repo/ui/alert";
 import { Button } from "@repo/ui/button";
 import { PasswordChecklist } from "@repo/ui/password-checklist";
 import { PasswordField } from "@repo/ui/password-field";
 import { changePasswordSchema, passwordRules } from "@repo/validation";
-import { errorMessage } from "@/lib/error-message";
 
 const EMPTY = { current_password: "", password: "", confirmPassword: "" };
 

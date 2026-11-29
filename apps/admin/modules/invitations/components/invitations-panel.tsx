@@ -6,7 +6,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { api, unwrap } from "@repo/api-client";
+import { api, unwrap, errorMessage } from "@repo/api-client";
 import { ROLE_LABELS, ROLES, type Invitation, type Role } from "@repo/types";
 import { Button } from "@repo/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@repo/ui/states";
@@ -17,7 +17,6 @@ import { emailStepSchema } from "@repo/validation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { errorMessage } from "@/lib/error-message";
 
 const STATES = {
   OPEN: { tone: "info", label: "Open" },

@@ -1,7 +1,7 @@
 "use client";
 
+import { errorMessage } from "@repo/api-client";
 import { ErrorState, LoadingState } from "@repo/ui/states";
-import { errorMessage } from "@/lib/error-message";
 import { useSignIns } from "../use-sign-ins";
 import { ChangePasswordForm } from "./change-password-form";
 import { ProfileForm } from "./profile-form";

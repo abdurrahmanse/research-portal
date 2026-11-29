@@ -1,12 +1,12 @@
 "use client";
 
+import { errorMessage } from "@repo/api-client";
 import { ROLE_LABELS, type Account, type AccountStatus } from "@repo/types";
 import { Button } from "@repo/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@repo/ui/states";
 import { StatusBadge } from "@repo/ui/status-badge";
 import { formatDate } from "@repo/utils";
 import { useState } from "react";
-import { errorMessage } from "@/lib/error-message";
 import { useAccounts } from "../hooks";
 import { ActionDialog, type PendingAction } from "./action-dialog";
 

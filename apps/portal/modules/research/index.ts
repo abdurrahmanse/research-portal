@@ -1,3 +1,9 @@
-export { ProjectList } from "./components/project-list";
+export { ProjectsTable } from "./components/projects-table";
+export { SupervisionTable } from "./components/supervision-table";
+export { TeamTable } from "./components/team-table";
 export { Timeline } from "./components/timeline";
-export { Workflow } from "./components/workflow";
+export { Workflow } from "./components/workflow/workflow";
+export { RegisterResearchAction } from "./components/register-research-action";
+export { AssignSupervisorAction } from "./components/assign-supervisor-action";
+export { ChangeStatusAction } from "./components/change-status-action";
+export { ProjectSummary } from "./components/project-summary";

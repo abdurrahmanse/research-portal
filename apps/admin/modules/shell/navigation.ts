@@ -16,11 +16,12 @@ export function adminNavigation(user: User, path: string): NavItem[] {
     ...PAGES.filter(([, , needed]) => user.permissions.includes(needed)).map(
       ([label, slug]) => ({
         label,
-        href: slug === "/" ? "/admin" : `/admin${slug}`,
+        // Relative to the /admin base path, which the router adds.
+        href: slug,
         current: path === slug,
       }),
     ),
     { label: "Policies & settings" },
-    { label: "Back to workspace", href: "/" },
+    { label: "Back to workspace", href: "/", external: true },
   ];
 }

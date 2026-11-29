@@ -1,6 +1,7 @@
-import { load, type S, type SearchParams } from "@/lib/api";
-import { DocumentTable, IssuedTable } from "@/modules/records";
-import { Pager, Tabs } from "@/modules/shared";
+import { loadAll, type S, type SearchParams } from "@/lib/api";
+import { IssuedTable } from "@/modules/certificates";
+import { DocumentTable } from "@/modules/documents";
+import { Tabs } from "@/modules/shared";
 import { requireUser } from "@repo/auth/server";
 import { Card } from "@repo/ui/card";
 import { PageHeader } from "@repo/ui/page-header";
@@ -14,12 +15,7 @@ export default async function DocumentsPage({
   searchParams: SearchParams;
 }) {
   const user = await requireUser();
-  const params = await searchParams;
-  const tab = params.tab ?? "issued";
-  const data = await load<{ items: unknown[]; next_cursor: string | null }>(
-    tab === "files" ? "/documents" : "/certificates",
-    { cursor: params.cursor },
-  );
+  const tab = (await searchParams).tab ?? "issued";
   return (
     <>
       <PageHeader
@@ -36,14 +32,13 @@ export default async function DocumentsPage({
       />
       <Card>
         {tab === "files" ? (
-          <DocumentTable rows={data.items as S["DocumentOut"][]} />
+          <DocumentTable rows={await loadAll<S["DocumentOut"]>("/documents")} />
         ) : (
           <IssuedTable
-            rows={data.items as S["IssuedOut"][]}
+            rows={await loadAll<S["IssuedOut"]>("/certificates")}
             canRevoke={user.permissions.includes("certificates:issue")}
           />
         )}
-        <Pager path="/documents" params={params} next={data.next_cursor} />
       </Card>
     </>
   );

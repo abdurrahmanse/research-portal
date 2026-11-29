@@ -20,5 +20,11 @@ describe("adminNavigation", () => {
     expect(labels).toContain("Academic structure");
     expect(labels).not.toContain("Accounts");
     expect(labels).not.toContain("Invitations");
+
+    const items = adminNavigation(researchAdministrator, "/audit");
+    // Only the workspace link leaves this app.
+    expect(items.filter((i) => i.external).map((i) => i.label)).toEqual([
+      "Back to workspace",
+    ]);
   });
 });

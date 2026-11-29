@@ -22,6 +22,7 @@
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "@repo/validation": "workspace:*",
+    "@repo/web-kit": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "next": "16.4.6",
     "react": "19.2.8",

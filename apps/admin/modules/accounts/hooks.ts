@@ -5,10 +5,9 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { api, unwrap } from "@repo/api-client";
+import { api, unwrap, errorMessage } from "@repo/api-client";
 import type { Account, AccountStatus, Role } from "@repo/types";
 import { toast } from "sonner";
-import { errorMessage } from "@/lib/error-message";
 
 export function useAccounts(status: AccountStatus) {
   return useInfiniteQuery({

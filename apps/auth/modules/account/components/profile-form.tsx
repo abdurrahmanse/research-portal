@@ -4,11 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { api, unwrap } from "@repo/api-client";
+import { api, unwrap, errorMessage } from "@repo/api-client";
 import { Button } from "@repo/ui/button";
 import { TextField } from "@repo/ui/text-field";
 import { profileSchema } from "@repo/validation";
-import { errorMessage } from "@/lib/error-message";
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
   const router = useRouter();
