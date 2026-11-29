@@ -42,8 +42,6 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM", "RUF"]
 flake8-bugbear.extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.ruff.lint.per-file-ignores]
-# Fictitious demo content and compact record construction.
-"app/seed.py" = ["E501"]
 # Data migrations build SQL from constants in the file, never from input.
 "migrations/**" = ["S608", "E501"]
 # F811: pytest fixtures are requested by naming an imported function.
