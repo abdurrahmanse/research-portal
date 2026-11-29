@@ -178,6 +178,93 @@ test("administration pages show structure, faculty and the audit log", async ({
   await context.close();
 });
 
+test("research is registered by searching for people", async () => {
+  await open(page, "/projects");
+  await page.getByRole("button", { name: "Register research" }).click();
+  const dialog = page.getByRole("dialog");
+  const title = "A study registered from the browser";
+  await dialog.getByLabel("Title").fill(title);
+  await dialog
+    .getByLabel("Program")
+    .selectOption({ label: "BSc in Computer Science and Engineering" });
+  const students = dialog.getByRole("group", { name: "Students" });
+  await expect(students.getByRole("checkbox").first()).toBeVisible();
+  await students.getByRole("checkbox").first().check();
+  const supervisor = dialog.getByRole("group", { name: "Supervisor" });
+  await supervisor.getByRole("searchbox").fill("Nadia");
+  await supervisor.getByRole("radio", { name: /Nadia Karim/ }).check();
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByText("Research registered.")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(title) }),
+  ).toBeVisible();
+});
+
+test("a Research Administrator can use the administration app", async () => {
+  await open(page, "/");
+  await page.getByRole("link", { name: "Administration" }).first().click();
+  await expect(page).toHaveURL(/\/admin\/academic$/);
+  await expect(
+    page.getByRole("heading", { name: "Academic structure", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Faculty" }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Accounts" })).toHaveCount(0);
+});
+
+test("a committee chair can record a decision in the browser", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  const chair = await context.newPage();
+  await signIn(chair, "chair.cse@demo.example.edu", PASSWORD);
+  const waiting = (await (
+    await chair.request.get("/api/v1/reviews/pending")
+  ).json()) as { project_id: string }[];
+  let target = "";
+  for (const item of waiting) {
+    const detail = await (
+      await chair.request.get(`/api/v1/projects/${item.project_id}`)
+    ).json();
+    if (detail.can_decide) {
+      expect(detail.decides_for_department).toBe(false);
+      target = item.project_id;
+      break;
+    }
+  }
+  expect(target, "demo data has a stage this chair can decide").not.toBe("");
+
+  await open(chair, `/projects/${target}`);
+  await chair.getByRole("button", { name: "Record decision" }).click();
+  const dialog = chair.getByRole("dialog");
+  await dialog.getByLabel("Outcome").selectOption("REJECTED");
+  await dialog.getByLabel("Committee").selectOption({ index: 1 });
+  await dialog.getByLabel("Decided by").fill("End-to-end chair");
+  await dialog
+    .getByLabel("Comment")
+    .fill("Rejected during the end-to-end test.");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(chair.getByText("Decision recorded.")).toBeVisible();
+  // Reopening needs departmental authority, which a chair does not have.
+  await expect(chair.getByRole("button", { name: "Reopen stage" })).toHaveCount(
+    0,
+  );
+  await context.close();
+
+  await open(page, `/projects/${target}`);
+  await page.getByRole("button", { name: "Reopen stage" }).click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Reason")
+    .fill("Appeal accepted in the test");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Confirm" })
+    .click();
+  await expect(page.getByText("Stage reopened.")).toBeVisible();
+});
+
 test("a faculty member sees only their own research", async ({ browser }) => {
   const all = await (await page.request.get("/api/v1/dashboard")).json();
   const context = await browser.newContext();
