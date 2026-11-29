@@ -125,6 +125,18 @@ TypeScript JavaScript API. Everything else uses TypeScript 7.
 | Migration upgrade and downgrade on a disposable database                                  | In the test suite                     |
 | Backup and restore procedure                                                              | Needed before real data               |
 
+## Frontend code rules
+
+- One job per component and per file. Route files only load data and compose.
+- A feature lives in `modules/<feature>/` and is used through its `index.ts`.
+- Code used by two apps moves to a package: `ui` (components and the data
+  table), `web-kit` (Next.js helpers), `api-client`, `validation`, `types`.
+- Pages of one app change through the Next.js router, without a reload. Moving to
+  another app is a full load, as Multi-Zones requires.
+- Lists use the shared `DataTable`: search, column filters, sorting, column
+  choice, paging and CSV export. It works in the browser on all loaded rows;
+  move this to the API before lists reach thousands of rows.
+
 ## Rules that extend the blueprints
 
 These add detail without changing the blueprints.
