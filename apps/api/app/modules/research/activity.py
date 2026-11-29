@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules import audit
 from app.modules.authentication.public import Principal
-from app.modules.research import public as research
+from app.modules.research import lookups
 from app.modules.research.records import Filters, present
 from app.modules.workflow import public as workflow
 from app.shared.records import ProjectRecordOut
@@ -29,7 +29,7 @@ async def record_page[T: ProjectRecordOut](
     enrich: Enrich | None = None,
 ) -> Page[T]:
     """A page of records from the projects this user may see."""
-    rows, next_cursor, projects = await research.scoped_page(
+    rows, next_cursor, projects = await lookups.scoped_page(
         db, user, model, where=where, **filters.kwargs
     )
     extra = await enrich(rows) if enrich else (lambda _: {})

@@ -4,7 +4,7 @@ from typing import Annotated, Any
 
 from fastapi import Query
 
-from app.modules.research.public import Brief
+from app.modules.research.lookups import Brief
 from app.shared.records import ProjectRecordOut
 
 
