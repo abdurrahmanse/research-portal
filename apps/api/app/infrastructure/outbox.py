@@ -48,6 +48,9 @@ class OutboxMessage(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     status: Mapped[str] = mapped_column(String(16), default=OutboxStatus.PENDING)
     payload: Mapped[str | None] = mapped_column(Text)
+    # Kept for the delivery status view. Subjects never contain codes.
+    recipient: Mapped[str | None] = mapped_column(String(320))
+    subject: Mapped[str | None] = mapped_column(String(200))
     attempts: Mapped[int] = mapped_column(default=0)
     next_attempt_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -71,6 +74,8 @@ def enqueue(
     db.add(
         OutboxMessage(
             payload=payload_cipher(secret).encrypt(body).decode(),
+            recipient=message.to,
+            subject=message.subject[:200],
             expires_at=datetime.now(UTC) + ttl if ttl else None,
         )
     )
@@ -94,6 +99,11 @@ def _describe(error: Exception) -> str:
     if isinstance(error, httpx.HTTPStatusError):
         return f"HTTP {error.response.status_code}"
     return type(error).__name__
+
+
+async def recent(db: AsyncSession, limit: int) -> list[OutboxMessage]:
+    query = select(OutboxMessage).order_by(OutboxMessage.created_at.desc())
+    return list(await db.scalars(query.limit(limit)))
 
 
 async def deliver_next(

@@ -63,3 +63,33 @@ def queue_decision(
             "Contact the research office if you think this is a mistake."
         ]
     outbox.enqueue(db, secret, render_email(email, subject, lines))
+
+
+_ALERTS = {
+    "new-sign-in": (
+        "New sign-in to your account",
+        "Your account was just used to sign in from a browser not seen before.",
+    ),
+    "password-changed": (
+        "Your password was changed",
+        "The password of your account was changed.",
+    ),
+    "suspended": ("Your account is suspended", "An administrator suspended it."),
+    "reactivated": ("Your account is active again", "You can sign in again."),
+    "roles-changed": (
+        "Your roles changed",
+        "An administrator changed the roles of your account. Sign in again.",
+    ),
+}
+
+
+def queue_alert(
+    db: AsyncSession, secret: str, email: str, kind: str, *, detail: str = ""
+) -> None:
+    """Security alerts carry no codes, passwords or research content."""
+    subject, intro = _ALERTS[kind]
+    lines = [intro, *([detail] if detail else [])]
+    lines.append(
+        "If you did not expect this, reset your password now and tell an administrator."
+    )
+    outbox.enqueue(db, secret, render_email(email, subject, lines))

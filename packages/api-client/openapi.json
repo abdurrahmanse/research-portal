@@ -255,6 +255,27 @@
         "title": "Body_upload_api_v1_documents_post",
         "type": "object"
       },
+      "ChangePasswordRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "current_password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "ChangePasswordRequest",
+        "type": "object"
+      },
       "CommitteeIn": {
         "additionalProperties": false,
         "properties": {
@@ -641,6 +662,72 @@
           "required_document"
         ],
         "title": "DefinitionOut",
+        "type": "object"
+      },
+      "DeliveryResponse": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "id",
+          "recipient",
+          "subject",
+          "status",
+          "attempts",
+          "last_error",
+          "created_at"
+        ],
+        "title": "DeliveryResponse",
         "type": "object"
       },
       "DepartmentIn": {
@@ -1796,6 +1883,22 @@
         "title": "PresentationOut",
         "type": "object"
       },
+      "ProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ProfileRequest",
+        "type": "object"
+      },
       "ProgramIn": {
         "additionalProperties": false,
         "properties": {
@@ -2801,6 +2904,61 @@
           "ends_on"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "SignInResponse": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ip_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip Address"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          }
+        },
+        "required": [
+          "id",
+          "current",
+          "ip_address",
+          "user_agent",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "SignInResponse",
         "type": "object"
       },
       "StageOut": {
@@ -3868,6 +4026,59 @@
         ]
       }
     },
+    "/api/v1/admin/accounts/{account_id}/roles": {
+      "put": {
+        "operationId": "change_roles_api_v1_admin_accounts__account_id__roles_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Roles",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
     "/api/v1/admin/accounts/{account_id}/suspension": {
       "delete": {
         "operationId": "reactivate_account_api_v1_admin_accounts__account_id__suspension_delete",
@@ -3947,6 +4158,56 @@
           }
         },
         "summary": "Suspend Account",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/email-deliveries": {
+      "get": {
+        "description": "Delivery status only. Message bodies are never readable here.",
+        "operationId": "email_deliveries_api_v1_admin_email_deliveries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeliveryResponse"
+                  },
+                  "title": "Response Email Deliveries Api V1 Admin Email Deliveries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email Deliveries",
         "tags": [
           "administration"
         ]
@@ -4300,6 +4561,208 @@
         "summary": "Me",
         "tags": [
           "authentication"
+        ]
+      },
+      "patch": {
+        "operationId": "update_profile_api_v1_auth_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Profile",
+        "tags": [
+          "account settings"
+        ]
+      }
+    },
+    "/api/v1/auth/me/devices": {
+      "get": {
+        "operationId": "list_devices_api_v1_auth_me_devices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SignInResponse"
+                  },
+                  "title": "Response List Devices Api V1 Auth Me Devices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Devices",
+        "tags": [
+          "account settings"
+        ]
+      }
+    },
+    "/api/v1/auth/me/devices/{device_id}": {
+      "delete": {
+        "operationId": "forget_device_api_v1_auth_me_devices__device_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Device Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forget Device",
+        "tags": [
+          "account settings"
+        ]
+      }
+    },
+    "/api/v1/auth/me/password": {
+      "post": {
+        "operationId": "change_password_api_v1_auth_me_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Password",
+        "tags": [
+          "account settings"
+        ]
+      }
+    },
+    "/api/v1/auth/me/sessions": {
+      "get": {
+        "operationId": "list_sessions_api_v1_auth_me_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SignInResponse"
+                  },
+                  "title": "Response List Sessions Api V1 Auth Me Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Sessions",
+        "tags": [
+          "account settings"
+        ]
+      }
+    },
+    "/api/v1/auth/me/sessions/{session_id}": {
+      "delete": {
+        "operationId": "revoke_session_api_v1_auth_me_sessions__session_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Session",
+        "tags": [
+          "account settings"
+        ]
+      }
+    },
+    "/api/v1/auth/me/sign-out-everywhere": {
+      "post": {
+        "operationId": "sign_out_everywhere_api_v1_auth_me_sign_out_everywhere_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sign Out Everywhere",
+        "tags": [
+          "account settings"
         ]
       }
     },

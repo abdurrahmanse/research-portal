@@ -162,6 +162,59 @@ class Repository:
         )
         return found is not None
 
+    async def sessions_of(self, user_id: uuid.UUID) -> Sequence[UserSession]:
+        query = (
+            select(UserSession)
+            .where(
+                UserSession.user_id == user_id,
+                UserSession.expires_at > datetime.now(UTC),
+            )
+            .order_by(UserSession.created_at.desc())
+        )
+        return (await self.db.scalars(query)).all()
+
+    async def devices_of(self, user_id: uuid.UUID) -> Sequence[TrustedDevice]:
+        query = (
+            select(TrustedDevice)
+            .where(
+                TrustedDevice.user_id == user_id,
+                TrustedDevice.expires_at > datetime.now(UTC),
+            )
+            .order_by(TrustedDevice.created_at.desc())
+        )
+        return (await self.db.scalars(query)).all()
+
+    async def delete_owned(
+        self,
+        model: type[UserSession] | type[TrustedDevice],
+        item_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ) -> bool:
+        """Deletes only when the record belongs to this user."""
+        deleted = await self.db.scalar(
+            delete(model)
+            .where(model.id == item_id, model.user_id == user_id)
+            .returning(model.id)
+        )
+        return deleted is not None
+
+    async def end_other_access(self, user_id: uuid.UUID, keep_token_hash: str) -> None:
+        await self.db.execute(
+            delete(UserSession).where(
+                UserSession.user_id == user_id,
+                UserSession.token_hash != keep_token_hash,
+            )
+        )
+        await self.db.execute(
+            delete(TrustedDevice).where(TrustedDevice.user_id == user_id)
+        )
+
+    async def active_assignments(self, user_id: uuid.UUID) -> Sequence[RoleAssignment]:
+        query = select(RoleAssignment).where(
+            RoleAssignment.user_id == user_id, RoleAssignment.revoked_at.is_(None)
+        )
+        return (await self.db.scalars(query)).all()
+
     async def end_all_access(self, user_id: uuid.UUID) -> None:
         await self.db.execute(delete(UserSession).where(UserSession.user_id == user_id))
         await self.db.execute(

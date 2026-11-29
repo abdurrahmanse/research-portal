@@ -204,6 +204,7 @@ class AccountService:
         user.status = AccountStatus.SUSPENDED
         await self.repo.end_all_access(user.id)
         self._audit("user.suspended", actor, "user", user.id)
+        notifications.queue_alert(self.db, self._secret, user.email, "suspended")
         await self.db.commit()
         return await self._account(user)
 
@@ -211,6 +212,44 @@ class AccountService:
         user = await self._locked(user_id, actor, AccountStatus.SUSPENDED)
         user.status = AccountStatus.ACTIVE
         self._audit("user.reactivated", actor, "user", user.id)
+        notifications.queue_alert(self.db, self._secret, user.email, "reactivated")
+        await self.db.commit()
+        return await self._account(user)
+
+    async def change_roles(
+        self, user_id: uuid.UUID, roles: Sequence[Role], actor: Principal | None
+    ) -> Account:
+        """Ends removed assignments (history stays) and signs the user out."""
+        if not roles:
+            raise AppError(422, "ROLE_REQUIRED", "Choose at least one role.")
+        admins = await self.repo.lock_super_admins()
+        user = await self._locked(user_id, actor, AccountStatus.ACTIVE)
+        current = {Role(a.role): a for a in await self.repo.active_assignments(user.id)}
+        wanted = set(roles)
+        if wanted == set(current):
+            return await self._account(user)
+        removed = set(current) - wanted
+        if Role.SUPER_ADMIN in removed and admins <= 1:
+            raise _conflict("The last active Super Admin cannot lose that role.")
+        for role, assignment in current.items():
+            if role not in wanted:
+                assignment.revoked_at = datetime.now(UTC)
+        for role in sorted(wanted - set(current)):
+            self.db.add(
+                RoleAssignment(
+                    user_id=user.id, role=role, granted_by=actor.id if actor else None
+                )
+            )
+        await self.repo.end_all_access(user.id)
+        self._audit(
+            "user.roles_changed",
+            actor,
+            "user",
+            user.id,
+            before=sorted(current),
+            after=sorted(wanted),
+        )
+        notifications.queue_alert(self.db, self._secret, user.email, "roles-changed")
         await self.db.commit()
         return await self._account(user)
 

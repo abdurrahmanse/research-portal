@@ -295,7 +295,16 @@ class AuthService:
                     user_id=user.id,
                     token_hash=hash_token(device_token),
                     expires_at=now + policies.TRUSTED_DEVICE_TTL,
+                    user_agent=(self.info.user_agent or "")[:400] or None,
                 )
+            )
+        if await audit.new_browser_for(self.db, user.id, self.info.user_agent):
+            notifications.queue_alert(
+                self.db,
+                self._secret,
+                user.email,
+                "new-sign-in",
+                detail=f"Browser: {(self.info.user_agent or 'unknown')[:120]}",
             )
         audit.record(self.db, "auth.signed_in", info=self.info, actor_id=user.id)
         await self.db.commit()
@@ -336,5 +345,6 @@ class AuthService:
         user.password_hash = await hash_password(password)
         await self.repo.end_all_access(user.id)
         audit.record(self.db, "auth.password_reset", info=self.info, actor_id=user.id)
+        notifications.queue_alert(self.db, self._secret, user.email, "password-changed")
         await self.db.commit()
         await self.redis.delete(self._failure_key(email))

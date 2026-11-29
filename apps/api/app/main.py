@@ -15,6 +15,7 @@ from app.modules.academic_structure.router import router as academic_structure_r
 from app.modules.administration.router import router as administration_router
 from app.modules.archive.router import router as archive_router
 from app.modules.audit.router import router as audit_router
+from app.modules.authentication.me_router import router as account_router
 from app.modules.authentication.router import router as authentication_router
 from app.modules.certificates.router import public_router
 from app.modules.certificates.router import router as certificates_router
@@ -83,6 +84,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response = await call_next(request)
         response.headers["X-Request-Id"] = request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        # The API serves data, never pages. The development docs need scripts.
+        if not request.url.path.startswith("/api/docs"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; frame-ancestors 'none'"
+            )
+        if settings.is_production:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         response.headers.setdefault("Cache-Control", "no-store")
         return response
 
@@ -103,6 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Each module adds its router here.
     api.include_router(authentication_router)
+    api.include_router(account_router)
     api.include_router(administration_router)
     for feature_router in (
         academic_structure_router,

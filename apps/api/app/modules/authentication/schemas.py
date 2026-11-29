@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -66,6 +67,28 @@ class ResetPasswordRequest(Request):
     email: Email
     code: Code
     password: NewPassword
+
+
+class ProfileRequest(Request):
+    name: Name
+
+
+class ChangePasswordRequest(Request):
+    current_password: Annotated[
+        str, Field(min_length=1, max_length=policies.PASSWORD_MAX_LENGTH)
+    ]
+    new_password: NewPassword
+
+
+class SignInResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    current: bool
+    ip_address: str | None
+    user_agent: str | None
+    created_at: datetime
+    expires_at: datetime
 
 
 class Message(BaseModel):

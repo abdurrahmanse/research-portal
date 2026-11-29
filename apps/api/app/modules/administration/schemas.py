@@ -43,6 +43,18 @@ class InvitationResponse(BaseModel):
     created_at: datetime
 
 
+class DeliveryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    recipient: str | None
+    subject: str | None
+    status: str
+    attempts: int
+    last_error: str | None
+    created_at: datetime
+
+
 class AccountPage(BaseModel):
     items: list[AccountResponse]
     next_cursor: str | None

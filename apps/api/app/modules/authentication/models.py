@@ -128,3 +128,5 @@ class UserSession(_OwnedToken, Base):
 
 class TrustedDevice(_OwnedToken, Base):
     __tablename__ = "trusted_devices"
+
+    user_agent: Mapped[str | None] = mapped_column(String(400))

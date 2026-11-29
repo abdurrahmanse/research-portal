@@ -3,8 +3,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app.infrastructure import outbox
 from app.modules.administration import schemas
-from app.modules.authentication.dependencies import Accounts, require_permission
+from app.modules.authentication.dependencies import (
+    Accounts,
+    Database,
+    require_permission,
+)
 from app.modules.authentication.public import AccountStatus, Permission, Principal
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -69,6 +74,28 @@ async def reactivate_account(
 ) -> schemas.AccountResponse:
     result = await accounts.reactivate(account_id, actor)
     return schemas.AccountResponse.model_validate(result)
+
+
+@router.put("/accounts/{account_id}/roles")
+async def change_roles(
+    account_id: uuid.UUID,
+    body: schemas.ApprovalRequest,
+    actor: Approver,
+    accounts: Accounts,
+) -> schemas.AccountResponse:
+    result = await accounts.change_roles(account_id, body.roles, actor)
+    return schemas.AccountResponse.model_validate(result)
+
+
+@router.get("/email-deliveries")
+async def email_deliveries(
+    _: Viewer, db: Database, limit: PageSize = 50
+) -> list[schemas.DeliveryResponse]:
+    """Delivery status only. Message bodies are never readable here."""
+    return [
+        schemas.DeliveryResponse.model_validate(item)
+        for item in await outbox.recent(db, limit)
+    ]
 
 
 @router.get("/invitations")
