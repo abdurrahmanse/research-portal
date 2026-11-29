@@ -1,0 +1,11 @@
+{
+  "name": "@repo/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tailwind theme and CSS variables.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./src/theme.css"
+  }
+}

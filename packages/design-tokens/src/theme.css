@@ -1,0 +1,92 @@
+/* Blueprint design system. Light theme first; dark mode is a later option. */
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --rp-navy: #142d4e;
+  --rp-indigo: #5146a6;
+  --rp-teal: #087f82;
+  --rp-gold: #b68a43; /* decoration only: too light for small text */
+  --rp-canvas: #f5f7fb;
+  --rp-ink: #17243a;
+
+  /* Neutral and semantic */
+  --rp-surface: #ffffff;
+  --rp-muted: #55627a;
+  --rp-border: #7b869c;
+  --rp-success: #1f6f43;
+  --rp-warning: #8a5300;
+  --rp-danger: #a12b2b;
+  --rp-info: #1d5c96;
+}
+
+@theme inline {
+  --color-navigation: var(--rp-navy);
+  --color-primary: var(--rp-indigo);
+  --color-progress: var(--rp-teal);
+  --color-accent: var(--rp-gold);
+  --color-background: var(--rp-canvas);
+  --color-foreground: var(--rp-ink);
+  --color-surface: var(--rp-surface);
+  --color-muted: var(--rp-muted);
+  --color-border: var(--rp-border);
+  --color-success: var(--rp-success);
+  --color-warning: var(--rp-warning);
+  --color-danger: var(--rp-danger);
+  --color-info: var(--rp-info);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    background-color: var(--rp-canvas);
+    color: var(--rp-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Glass only on sign-in panels, navigation and selected cards. */
+@utility glass {
+  background: rgb(255 255 255 / 0.76);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 8px 32px rgb(20 45 78 / 0.1);
+}
+
+@utility auth-backdrop {
+  background-image:
+    radial-gradient(
+      60rem 40rem at 0% 0%,
+      rgb(81 70 166 / 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 35rem at 100% 100%,
+      rgb(8 127 130 / 0.16),
+      transparent 60%
+    );
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--rp-surface);
+    backdrop-filter: none;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--rp-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
