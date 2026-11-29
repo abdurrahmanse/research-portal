@@ -1,4 +1,4 @@
-import { load, type S } from "@/lib/api";
+import { loadAll, type S } from "@/lib/api";
 import { ProjectList } from "@/modules/research";
 import { Card, PageHeader } from "@repo/ui/data-display";
 import { EmptyState } from "@repo/ui/states";
@@ -7,14 +7,10 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Supervision" };
 
 export default async function SupervisionPage() {
-  const data = await load<S["Page_ProjectRow_"]>("/projects", {
+  const items = await loadAll<S["ProjectRow"]>("/projects", {
     status: "ACTIVE",
-    limit: 100,
   });
-  const groups = Map.groupBy(
-    data.items,
-    (p) => p.supervisor ?? "No supervisor",
-  );
+  const groups = Map.groupBy(items, (p) => p.supervisor ?? "No supervisor");
   return (
     <>
       <PageHeader

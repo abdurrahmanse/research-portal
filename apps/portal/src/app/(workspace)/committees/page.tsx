@@ -10,9 +10,8 @@ export const metadata: Metadata = { title: "Committees" };
 export default async function CommitteesPage() {
   const user = await requireUser();
   const manage = user.permissions.includes("committees:manage");
-  const [committees, faculty, structure] = await Promise.all([
+  const [committees, structure] = await Promise.all([
     load<S["CommitteeOut"][]>("/committees"),
-    load<S["Page_FacultyOut_"]>("/faculty", { limit: 100 }),
     load<S["Structure"]>("/academic"),
   ]);
   return (
@@ -80,11 +79,8 @@ export default async function CommitteesPage() {
                     {
                       name: "faculty_id",
                       label: "Teacher",
-                      type: "select",
-                      options: faculty.items.map((f) => ({
-                        value: f.id,
-                        label: f.name,
-                      })),
+                      type: "lookup",
+                      lookup: "faculty",
                     },
                     {
                       name: "role",

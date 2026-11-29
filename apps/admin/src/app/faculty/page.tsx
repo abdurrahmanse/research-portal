@@ -3,22 +3,27 @@ import { Action } from "@/modules/shared";
 import { requirePermission } from "@repo/auth/server";
 import { Card, DataTable, PageHeader } from "@repo/ui/data-display";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Faculty" };
 
-export default async function FacultyPage() {
+export default async function FacultyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cursor?: string }>;
+}) {
   await requirePermission("faculty:manage");
+  const { cursor } = await searchParams;
   const [faculty, structure] = await Promise.all([
-    load<S["Page_FacultyOut_"]>("/faculty?limit=100"),
+    load<S["Page_FacultyOut_"]>(
+      `/faculty?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    ),
     load<S["Structure"]>("/academic"),
   ]);
   return (
     <>
       <PageHeader
         title="Faculty"
-        description={
-          faculty.next_cursor ? "Showing the newest 100." : undefined
-        }
         actions={
           <Action
             label="Add faculty"
@@ -63,6 +68,14 @@ export default async function FacultyPage() {
             },
           ]}
         />
+        {faculty.next_cursor ? (
+          <Link
+            className="mt-3 inline-block text-primary underline"
+            href={`/faculty?cursor=${encodeURIComponent(faculty.next_cursor)}`}
+          >
+            Next page
+          </Link>
+        ) : null}
       </Card>
     </>
   );

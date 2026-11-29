@@ -16,3 +16,11 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 export const ROLES = Object.keys(ROLE_LABELS) as Role[];
+
+/** Any one of these opens the administration app; each page checks its own. */
+export const ADMIN_PERMISSIONS: readonly Permission[] = [
+  "accounts:view",
+  "structure:manage",
+  "faculty:manage",
+  "audit:view",
+];

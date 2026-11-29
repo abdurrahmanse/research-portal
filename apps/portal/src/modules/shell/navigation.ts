@@ -1,5 +1,5 @@
 import type { NavItem } from "@repo/ui/app-shell";
-import type { User } from "@repo/types";
+import { ADMIN_PERMISSIONS, type User } from "@repo/types";
 
 // Order follows functional section 9.
 const WORKSPACE: [string, string][] = [
@@ -26,7 +26,7 @@ export function navigationFor(user: User, path: string): NavItem[] {
     current: href === "/" ? path === "/" : path.startsWith(href),
   }));
   // Hiding the link is a convenience: the API enforces the permission.
-  if (user.permissions.includes("accounts:view")) {
+  if (ADMIN_PERMISSIONS.some((p) => user.permissions.includes(p))) {
     items.push({ label: "Administration", href: "/admin" });
   }
   return items;

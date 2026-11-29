@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Alert } from "./alert";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
+import { LookupField, type LookupKind } from "./lookup-field";
 
 export interface Field {
   name: string;
@@ -17,7 +18,11 @@ export interface Field {
     | "date"
     | "datetime"
     | "file"
-    | "checklist";
+    | "checklist"
+    | "lookup"
+    | "lookups";
+  /** For "lookup" (one) and "lookups" (several): what to search. */
+  lookup?: LookupKind;
   options?: { value: string; label: string }[];
   optional?: boolean;
   defaultValue?: string;
@@ -45,7 +50,7 @@ const control =
 function read(form: FormData, fields: Field[]) {
   const values: Record<string, unknown> = {};
   for (const field of fields) {
-    if (field.type === "checklist") {
+    if (field.type === "checklist" || field.type === "lookups") {
       values[field.name] = form.getAll(field.name);
       continue;
     }
@@ -78,6 +83,17 @@ export function ActionDialogForm({
     setPending(true);
     setError("");
     const form = new FormData(event.currentTarget);
+    const unchosen = fields.find(
+      (f) =>
+        (f.type === "lookup" || f.type === "lookups") &&
+        !f.optional &&
+        !form.get(f.name),
+    );
+    if (unchosen) {
+      setError(`Choose ${unchosen.label.toLowerCase()}.`);
+      setPending(false);
+      return;
+    }
     let body: BodyInit | undefined;
     if (config.multipart) {
       for (const [key, value] of Object.entries(config.fixed ?? {})) {
@@ -142,6 +158,18 @@ export function ActionDialogForm({
               defaultValue: field.defaultValue,
               className: control,
             };
+            if (field.type === "lookup" || field.type === "lookups") {
+              return (
+                <LookupField
+                  key={field.name}
+                  name={field.name}
+                  label={field.label}
+                  kind={field.lookup ?? "faculty"}
+                  multiple={field.type === "lookups"}
+                  hint={field.hint}
+                />
+              );
+            }
             if (field.type === "checklist") {
               return (
                 <fieldset

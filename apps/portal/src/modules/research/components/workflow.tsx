@@ -1,20 +1,20 @@
 import type { S } from "@/lib/api";
 import { Action } from "@/modules/shared";
-import type { User } from "@repo/types";
 import { Status } from "@repo/ui/status";
 import { humanize } from "@repo/utils";
 
 export function Workflow({
   project,
-  user,
   committees,
 }: {
   project: S["ProjectDetail"];
-  user: User;
   committees: S["CommitteeOut"][];
 }) {
-  const decides =
-    user.permissions.includes("decisions:record") && project.can_manage;
+  // A chair who is not departmental staff must name their own committee.
+  const departmental = project.decides_for_department;
+  const choices = committees.filter(
+    (c) => departmental || project.decision_committees.includes(c.id),
+  );
   return (
     <ol className="grid gap-2">
       {project.stages.map((stage) => (
@@ -49,7 +49,7 @@ export function Workflow({
                 success="Stage submitted."
               />
             ) : null}
-            {decides && stage.status === "SUBMITTED" ? (
+            {project.can_decide && stage.status === "SUBMITTED" ? (
               <Action
                 label="Record decision"
                 variant="primary"
@@ -74,8 +74,8 @@ export function Workflow({
                     name: "committee_id",
                     label: "Committee",
                     type: "select",
-                    optional: true,
-                    options: committees.map((c) => ({
+                    optional: departmental,
+                    options: choices.map((c) => ({
                       value: c.id,
                       label: c.name,
                     })),
@@ -93,6 +93,18 @@ export function Workflow({
                   },
                   { name: "comment", label: "Comment", type: "textarea" },
                 ]}
+              />
+            ) : null}
+            {project.status === "ACTIVE" &&
+            departmental &&
+            stage.status === "REJECTED" ? (
+              <Action
+                label="Reopen stage"
+                title={`Reopen: ${stage.name}`}
+                description="The rejection stays on record. The stage can then be submitted again."
+                path={`/projects/${project.id}/stages/${stage.id}/reopening`}
+                success="Stage reopened."
+                fields={[{ name: "reason", label: "Reason", type: "textarea" }]}
               />
             ) : null}
           </div>

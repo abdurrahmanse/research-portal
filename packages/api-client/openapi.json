@@ -362,6 +362,27 @@
             "title": "Activity",
             "type": "array"
           },
+          "by_department": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Department",
+            "type": "object"
+          },
+          "by_program": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Program",
+            "type": "object"
+          },
+          "by_stage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Stage",
+            "type": "object"
+          },
           "by_status": {
             "additionalProperties": {
               "type": "integer"
@@ -409,6 +430,9 @@
           "publications_published",
           "by_status",
           "by_year",
+          "by_department",
+          "by_program",
+          "by_stage",
           "pending",
           "upcoming",
           "activity"
@@ -1853,6 +1877,10 @@
             "title": "Abstract",
             "type": "string"
           },
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
           "can_edit": {
             "title": "Can Edit",
             "type": "boolean"
@@ -1898,6 +1926,18 @@
               }
             ],
             "title": "Current Stage Status"
+          },
+          "decides_for_department": {
+            "title": "Decides For Department",
+            "type": "boolean"
+          },
+          "decision_committees": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Decision Committees",
+            "type": "array"
           },
           "department": {
             "title": "Department",
@@ -2008,7 +2048,10 @@
           "stages",
           "timeline",
           "can_edit",
-          "can_manage"
+          "can_manage",
+          "can_decide",
+          "decides_for_department",
+          "decision_committees"
         ],
         "title": "ProjectDetail",
         "type": "object"
@@ -2492,6 +2535,22 @@
           "password"
         ],
         "title": "RegisterRequest",
+        "type": "object"
+      },
+      "ReopenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReopenIn",
         "type": "object"
       },
       "ReportIn": {
@@ -5660,6 +5719,62 @@
           }
         },
         "summary": "Get Project",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/stages/{stage_id}/reopening": {
+      "post": {
+        "operationId": "reopen_stage_api_v1_projects__project_id__stages__stage_id__reopening_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stage_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reopen Stage",
         "tags": [
           "research"
         ]

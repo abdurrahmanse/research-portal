@@ -1,4 +1,5 @@
-import { requirePermission } from "@repo/auth/server";
+import { requireAnyPermission } from "@repo/auth/server";
+import { ADMIN_PERMISSIONS } from "@repo/types";
 import { Providers } from "@repo/ui/providers";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = await requirePermission("accounts:view");
+  const user = await requireAnyPermission(ADMIN_PERMISSIONS);
   return (
     <html lang="en" className={inter.variable}>
       <body>

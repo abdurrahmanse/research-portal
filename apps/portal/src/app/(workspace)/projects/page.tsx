@@ -15,15 +15,13 @@ export default async function ProjectsPage({
   const user = await requireUser();
   const params = await searchParams;
   const manage = user.permissions.includes("research:manage");
-  const [data, structure, faculty, students] = await Promise.all([
+  const [data, structure] = await Promise.all([
     load<S["Page_ProjectRow_"]>("/projects", {
       q: params.q,
       status: params.status,
       cursor: params.cursor,
     }),
     load<S["Structure"]>("/academic"),
-    load<S["Page_FacultyOut_"]>("/faculty", { limit: 100 }),
-    load<S["Page_StudentOut_"]>("/students", { limit: 100 }),
   ]);
   return (
     <>
@@ -58,25 +56,16 @@ export default async function ProjectsPage({
                 },
                 {
                   name: "enrollment_ids",
-                  label: "Students (same program)",
-                  type: "checklist",
-                  options: students.items.flatMap((s) =>
-                    s.enrollments
-                      .filter((e) => e.status === "ENROLLED")
-                      .map((e) => ({
-                        value: e.id,
-                        label: `${e.student_no} ${s.name} (${e.program})`,
-                      })),
-                  ),
+                  label: "Students",
+                  type: "lookups",
+                  lookup: "students",
+                  hint: "Choose the program first.",
                 },
                 {
                   name: "supervisor_id",
                   label: "Supervisor",
-                  type: "select",
-                  options: faculty.items.map((f) => ({
-                    value: f.id,
-                    label: `${f.name} (${f.department})`,
-                  })),
+                  type: "lookup",
+                  lookup: "faculty",
                 },
               ]}
             />

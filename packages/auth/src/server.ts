@@ -36,3 +36,10 @@ export async function requirePermission(permission: Permission) {
   if (!user.permissions.includes(permission)) redirect(appUrl());
   return user;
 }
+
+export async function requireAnyPermission(permissions: readonly Permission[]) {
+  const user = await requireUser();
+  if (!permissions.some((p) => user.permissions.includes(p)))
+    redirect(appUrl());
+  return user;
+}

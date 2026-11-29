@@ -631,6 +631,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/stages/{stage_id}/reopening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Stage */
+        post: operations["reopen_stage_api_v1_projects__project_id__stages__stage_id__reopening_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/stages/{stage_id}/submission": {
         parameters: {
             query?: never;
@@ -1022,6 +1039,18 @@ export interface components {
         Dashboard: {
             /** Activity */
             activity: components["schemas"]["Activity"][];
+            /** By Department */
+            by_department: {
+                [key: string]: number;
+            };
+            /** By Program */
+            by_program: {
+                [key: string]: number;
+            };
+            /** By Stage */
+            by_stage: {
+                [key: string]: number;
+            };
             /** By Status */
             by_status: {
                 [key: string]: number;
@@ -1637,6 +1666,8 @@ export interface components {
         ProjectDetail: {
             /** Abstract */
             abstract: string;
+            /** Can Decide */
+            can_decide: boolean;
             /** Can Edit */
             can_edit: boolean;
             /** Can Manage */
@@ -1649,6 +1680,10 @@ export interface components {
             current_stage: string | null;
             /** Current Stage Status */
             current_stage_status: string | null;
+            /** Decides For Department */
+            decides_for_department: boolean;
+            /** Decision Committees */
+            decision_committees: string[];
             /** Department */
             department: string;
             /**
@@ -1882,6 +1917,11 @@ export interface components {
             name: string;
             /** Password */
             password: string;
+        };
+        /** ReopenIn */
+        ReopenIn: {
+            /** Reason */
+            reason: string;
         };
         /** ReportIn */
         ReportIn: {
@@ -3682,6 +3722,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProjectDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_stage_api_v1_projects__project_id__stages__stage_id__reopening_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                stage_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

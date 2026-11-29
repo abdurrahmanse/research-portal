@@ -47,10 +47,7 @@ export default async function ProjectPage({
   const { id } = await params;
   const tab = (await searchParams).tab ?? "workflow";
   const project = await load<S["ProjectDetail"]>(`/projects/${id}`);
-  const [committees, faculty] = await Promise.all([
-    load<S["CommitteeOut"][]>("/committees"),
-    load<S["Page_FacultyOut_"]>("/faculty", { limit: 100 }),
-  ]);
+  const committees = await load<S["CommitteeOut"][]>("/committees");
   const records = async <T,>(path: string) =>
     (await load<{ items: T[] }>(path, { project_id: id, limit: 100 })).items;
   const fixed = { project_id: id };
@@ -164,9 +161,7 @@ export default async function ProjectPage({
       case "timeline":
         return <Timeline events={project.timeline} />;
       default:
-        return (
-          <Workflow project={project} user={user} committees={committees} />
-        );
+        return <Workflow project={project} committees={committees} />;
     }
   }
 
@@ -402,11 +397,8 @@ export default async function ProjectPage({
           {
             name: "faculty_id",
             label: "Teacher",
-            type: "select",
-            options: faculty.items.map((f) => ({
-              value: f.id,
-              label: `${f.name} (${f.department})`,
-            })),
+            type: "lookup",
+            lookup: "faculty",
           },
           {
             name: "role",

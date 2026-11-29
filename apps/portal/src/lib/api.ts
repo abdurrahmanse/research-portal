@@ -27,3 +27,22 @@ export async function load<T>(path: string, query: Query = {}): Promise<T> {
 }
 
 export type SearchParams = Promise<Record<string, string | undefined>>;
+
+/** Every page of a cursor list, for views that must not stop at the first. */
+export async function loadAll<T>(
+  path: string,
+  query: Query = {},
+): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: { items: T[]; next_cursor: string | null } = await load(path, {
+      ...query,
+      limit: 100,
+      cursor,
+    });
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return items;
+}

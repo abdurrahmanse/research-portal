@@ -78,8 +78,8 @@ export function InvitationsPanel() {
       <section className="rounded-2xl bg-surface p-4 shadow-sm sm:p-6">
         <h1 className="text-2xl font-semibold">Invitations</h1>
         <p className="mt-1 text-sm text-muted">
-          Only invited emails can register. The portal does not email the
-          invitation: share the registration link yourself.
+          Only invited emails can register. Each invitation is emailed with the
+          registration address.
         </p>
         <form
           noValidate
