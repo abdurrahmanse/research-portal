@@ -3,6 +3,7 @@
   "private": true,
   "description": "Web platform for research, built as a TypeScript monorepo with Next.js, React and Turborepo.",
   "author": "Abdur Rahman (https://github.com/abdurrahmanse)",
+  "license": "MIT",
   "homepage": "https://github.com/abdurrahmanse/research-portal#readme",
   "repository": {
     "type": "git",

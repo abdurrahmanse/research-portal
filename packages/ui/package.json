@@ -4,6 +4,7 @@
   "private": true,
   "description": "Shared React components for Research Portal.",
   "author": "Abdur Rahman (https://github.com/abdurrahmanse)",
+  "license": "MIT",
   "homepage": "https://github.com/abdurrahmanse/research-portal/tree/main/packages/ui#readme",
   "repository": {
     "type": "git",

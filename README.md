@@ -70,6 +70,12 @@ pnpm dev
 
 The authentication app runs at <http://localhost:3000> and the admin app at <http://localhost:3001>. Both currently show starter pages.
 
-## Author
+## Author and Contact
 
-Created and maintained by [Abdur Rahman](https://github.com/abdurrahmanse).
+Created and maintained by **Abdur Rahman**.
+
+- GitHub: [@abdurrahmanse](https://github.com/abdurrahmanse)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
