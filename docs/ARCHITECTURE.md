@@ -74,19 +74,19 @@ Status values: **Aligned**, **Partial**, **Later** (arrives with a module).
 
 ### Repository and backend
 
-| Blueprint item                                                         | Current repository                                                                 | Status  |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------- |
-| Turborepo, pnpm workspaces, uv bridge, pinned versions, both lockfiles | In place                                                                           | Aligned |
-| FastAPI modular monolith, async SQLAlchemy 2, Alembic                  | In place                                                                           | Aligned |
-| `api/app/` package                                                     | `apps/api/app/` (ADR 0001)                                                         | Aligned |
-| `core/`, `infrastructure/`, `shared/`, `modules/`                      | In place                                                                           | Aligned |
-| Router, schemas, service, repository, models, policies                 | In `authentication`; other modules start with the files they need                  | Aligned |
-| Cross-module calls only through public interfaces                      | Enforced by `tests/test_architecture.py`                                           | Aligned |
-| Central authorization policy                                           | Permissions in `authentication/policies.py`; record scopes come with later modules | Aligned |
-| Durable PostgreSQL job for email                                       | Encrypted outbox and worker with retries                                           | Aligned |
-| Structured logs, request IDs, health checks                            | In place                                                                           | Aligned |
-| Private file storage and scanning                                      | M14                                                                                | Later   |
-| PDF, spreadsheet and image packages                                    | M17, M18, M02                                                                      | Later   |
+| Blueprint item                                                         | Current repository                                                                                | Status  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------- |
+| Turborepo, pnpm workspaces, uv bridge, pinned versions, both lockfiles | In place                                                                                          | Aligned |
+| FastAPI modular monolith, async SQLAlchemy 2, Alembic                  | In place                                                                                          | Aligned |
+| `api/app/` package                                                     | `apps/api/app/` (ADR 0001)                                                                        | Aligned |
+| `core/`, `infrastructure/`, `shared/`, `modules/`                      | In place                                                                                          | Aligned |
+| Router, schemas, service, repository, models, policies                 | In every module that needs them; see [backend code rules](#backend-code-rules). Enforced by tests | Aligned |
+| Cross-module calls only through public interfaces                      | Enforced by `tests/test_architecture.py`                                                          | Aligned |
+| Central authorization policy                                           | Permissions in `authentication/policies.py`; record scopes come with later modules                | Aligned |
+| Durable PostgreSQL job for email                                       | Encrypted outbox and worker with retries                                                          | Aligned |
+| Structured logs, request IDs, health checks                            | In place                                                                                          | Aligned |
+| Private file storage and scanning                                      | M14                                                                                               | Later   |
+| PDF, spreadsheet and image packages                                    | M17, M18, M02                                                                                     | Later   |
 
 ### Frontend and packages
 
@@ -124,6 +124,30 @@ TypeScript JavaScript API. Everything else uses TypeScript 7.
 | CI: frozen installs, format, lint, types, contract drift, tests, audit, build, Playwright | Written; it has not yet run on GitHub |
 | Migration upgrade and downgrade on a disposable database                                  | In the test suite                     |
 | Backup and restore procedure                                                              | Needed before real data               |
+
+## Backend code rules
+
+Each module in `apps/api/app/modules/` uses these files. A module has only the
+ones it needs.
+
+| File            | Responsibility                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `router.py`     | HTTP only: parameters, status codes, response headers. Calls one use case                                   |
+| `schemas.py`    | Request and response models                                                                                 |
+| `service.py`    | Use cases: permissions, rules, audit entries and the transaction                                            |
+| `repository.py` | Every query. No permissions and no commits                                                                  |
+| `models.py`     | Database tables                                                                                             |
+| `public.py`     | The only interface for other modules (the `audit` package exports its own). `dependencies.py` serves routes |
+
+- A larger module may split a use case into a file named for its job, such as
+  `research/policy.py` (record-level access) or `workflow/engine.py`.
+- All checks for project records come from the `research` module. Their lists
+  and history entries use `research.record_page` and `research.record_change`.
+- `tests/test_architecture.py` fails when a query appears outside a repository,
+  when a router touches models, repositories, transactions or the audit log,
+  when an API schema is defined in a router or service, when a module reaches
+  into another module, or when two API schemas share a name.
+- The demo seed in `app/seed/` is a development tool outside these layers.
 
 ## Frontend code rules
 

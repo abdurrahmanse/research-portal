@@ -29,6 +29,7 @@ M numbering was adopted.
 | Feature     | `feature/m05-student-profile` |
 | Bug fix     | `fix/login-code-resend`       |
 | Maintenance | `chore/update-dependencies`   |
+| Refactor    | `refactor/backend-layers`     |
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/), for
 example `feat(authentication): add administrator approval`.
