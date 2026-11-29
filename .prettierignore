@@ -1,0 +1,4 @@
+# Source-of-truth documents, kept exactly as written.
+docs/University_Research_Portal_Architecture.md
+docs/University_Research_Technical_Architecture.md
+packages/api-client/src/schema.d.ts

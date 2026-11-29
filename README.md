@@ -1,159 +1,91 @@
-# Turborepo starter
+# Research Portal
 
-This Turborepo starter is maintained by the Turborepo core team.
+A system for **university teachers** to manage student research: supervision,
+proposals, committee approvals, thesis records, certificates and publications.
+Students do not sign in; their research history is kept as records.
 
-## Using this example
+> **Status:** early development. M01 Authentication and Authorization is built
+> and tested; sending through a real Brevo account is still to be verified. See
+> the [feature plan](docs/FEATURES.md).
 
-Run the following command:
+## Documentation
 
-```sh
-npx create-turbo@latest
-```
+The first two are the sources of truth.
 
-## What's inside?
+- [Functional architecture](docs/University_Research_Portal_Architecture.md)
+- [Technical blueprint](docs/University_Research_Technical_Architecture.md)
+- [Architecture overview and alignment](docs/ARCHITECTURE.md)
+- [Feature plan](docs/FEATURES.md)
+- [Git and GitHub workflow](docs/GIT_WORKFLOW.md)
+- [M01 Authentication](docs/modules/M01-authentication.md)
+- [Decision records](docs/adr)
 
-This Turborepo includes the following packages/apps:
+## Structure
 
-### Apps and Packages
+| Path                                                      | Contents                                      |
+| --------------------------------------------------------- | --------------------------------------------- |
+| `apps/api`                                                | FastAPI modular monolith and the email worker |
+| `apps/auth`                                               | Sign-in, registration and recovery (Next.js)  |
+| `apps/portal`                                             | Teacher workspace and gateway (Next.js)       |
+| `apps/admin`                                              | Account approval and invitations (Next.js)    |
+| `packages/api-client`                                     | Client generated from the OpenAPI contract    |
+| `packages/auth`                                           | Session-aware UI helpers                      |
+| `packages/ui`, `packages/design-tokens`                   | Components and theme                          |
+| `packages/validation`, `packages/types`, `packages/utils` | Shared frontend code                          |
+| `packages/test-utils`                                     | Shared test helpers                           |
+| `packages/eslint-config`, `packages/typescript-config`    | Shared configuration                          |
+| `e2e`                                                     | End-to-end journeys                           |
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Run locally
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
-```
-
-Without global `turbo`, use your package manager:
+Requirements: Node.js 24+, pnpm, [uv](https://docs.astral.sh/uv/), and local
+PostgreSQL and Redis servers. Docker is not needed.
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+pnpm install
+uv sync --directory apps/api
+createdb research_portal
+pnpm setup:env          # creates apps/api/.env.local with a new secret
+pnpm db:migrate
+pnpm dev                # three web apps, the API and the email worker
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Open <http://localhost:3001>. Use this address, not the individual app ports.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### The first administrator
 
 ```sh
-turbo build --filter=docs
+pnpm teacher invite you@university.edu SUPER_ADMIN
 ```
 
-Without global `turbo`:
+Register at <http://localhost:3001/auth/register>, then approve yourself:
 
 ```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+pnpm teacher approve you@university.edu
 ```
 
-### Develop
+Afterwards, invite and approve everyone else at <http://localhost:3001/admin>.
 
-To develop all apps and packages, run the following command:
+With the default `console` email driver, codes appear in the `dev:worker` output
+of `pnpm dev`. To send real email, follow the
+[Brevo setup](docs/modules/M01-authentication.md#brevo-setup).
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+If your PostgreSQL needs a user or password, edit `DATABASE_URL` in
+`apps/api/.env.local`. API docs: <http://localhost:3001/api/docs>.
+
+## Checks
 
 ```sh
-cd my-turborepo
-turbo dev
+pnpm verify            # format, lint, types, tests and build
+pnpm test:e2e          # end-to-end journeys on separate ports and database
+pnpm contract:generate # after any API change, then commit the result
+pnpm audit:deps
 ```
 
-Without global `turbo`, use your package manager:
+Tests need PostgreSQL and Redis. They recreate `research_portal_test` and
+`research_portal_e2e` and use Redis databases 15 and 14. The first end-to-end
+run needs `pnpm exec playwright install chromium`.
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+## Author
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+**Abdur Rahman** ([@abdurrahmanse](https://github.com/abdurrahmanse))
